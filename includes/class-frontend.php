@@ -123,7 +123,7 @@ final class Ajsb_Contact_Form_Frontend {
 		$html .= '<input type="hidden" name="ajsb_cf_instance" value="' . esc_attr( $instance ) . '" />';
 		$html .= wp_nonce_field( 'ajsb_cf_submit_' . absint( $form['id'] ), 'ajsb_cf_nonce', false, false );
 		$html .= '<input type="hidden" name="ajsb_cf_time" value="' . absint( time() ) . '" />';
-		$html .= '<p class="ajsb-cf-honeypot" aria-hidden="true"><label>' . esc_html__( 'Leave this field empty', 'ajsb-contact-form' ) . '<input type="text" name="ajsb_cf_hp" value="" tabindex="-1" autocomplete="off" /></label></p>';
+		$html .= '<p class="ajsb-cf-honeypot" aria-hidden="true"><label>' . esc_html__( 'Leave this field empty', 'ajs-contact-form' ) . '<input type="text" name="ajsb_cf_hp" value="" tabindex="-1" autocomplete="off" /></label></p>';
 		$html .= '<input type="hidden" name="_wp_http_referer" value="' . esc_attr( esc_url_raw( add_query_arg( array() ) ) ) . '" />';
 
 		$layout         = ajsb_contact_form_get( $form, 'layout', array() );
@@ -208,9 +208,9 @@ final class Ajsb_Contact_Form_Frontend {
 				}
 			}
 			if ( $index < count( $steps ) - 1 ) {
-				$html .= '<div class="ajsb-cf-step-nav"><button type="button" class="ajsb-cf-next">' . esc_html__( 'Next', 'ajsb-contact-form' ) . '</button></div>';
+				$html .= '<div class="ajsb-cf-step-nav"><button type="button" class="ajsb-cf-next">' . esc_html__( 'Next', 'ajs-contact-form' ) . '</button></div>';
 			} else {
-				$html .= '<div class="ajsb-cf-step-nav"><button type="button" class="ajsb-cf-prev">' . esc_html__( 'Previous', 'ajsb-contact-form' ) . '</button></div>';
+				$html .= '<div class="ajsb-cf-step-nav"><button type="button" class="ajsb-cf-prev">' . esc_html__( 'Previous', 'ajs-contact-form' ) . '</button></div>';
 			}
 			$html .= '</fieldset>';
 		}
@@ -336,12 +336,12 @@ final class Ajsb_Contact_Form_Frontend {
 					'siteKey' => $site_key,
 				),
 				'i18n'       => array(
-					'required'  => __( 'Please fill out this field.', 'ajsb-contact-form' ),
-					'email'     => __( 'Please enter a valid email address.', 'ajsb-contact-form' ),
-					'fileType'  => __( 'This file type is not allowed.', 'ajsb-contact-form' ),
-					'fileSize'  => __( 'This file is too large.', 'ajsb-contact-form' ),
-					'submitting'=> __( 'Sending…', 'ajsb-contact-form' ),
-					'error'     => __( 'Something went wrong. Please try again.', 'ajsb-contact-form' ),
+					'required'  => __( 'Please fill out this field.', 'ajs-contact-form' ),
+					'email'     => __( 'Please enter a valid email address.', 'ajs-contact-form' ),
+					'fileType'  => __( 'This file type is not allowed.', 'ajs-contact-form' ),
+					'fileSize'  => __( 'This file is too large.', 'ajs-contact-form' ),
+					'submitting'=> __( 'Sending…', 'ajs-contact-form' ),
+					'error'     => __( 'Something went wrong. Please try again.', 'ajs-contact-form' ),
 				),
 			)
 		);

@@ -37,10 +37,10 @@ final class Ajsb_Contact_Form_Forms_List_Table extends WP_List_Table {
 	public function get_columns() {
 		return array(
 			'cb'        => '<input type="checkbox" />',
-			'title'     => __( 'Title', 'ajsb-contact-form' ),
-			'shortcode' => __( 'Shortcode', 'ajsb-contact-form' ),
-			'entries'   => __( 'Entries', 'ajsb-contact-form' ),
-			'date'      => __( 'Date', 'ajsb-contact-form' ),
+			'title'     => __( 'Title', 'ajs-contact-form' ),
+			'shortcode' => __( 'Shortcode', 'ajs-contact-form' ),
+			'entries'   => __( 'Entries', 'ajs-contact-form' ),
+			'date'      => __( 'Date', 'ajs-contact-form' ),
 		);
 	}
 
@@ -50,7 +50,7 @@ final class Ajsb_Contact_Form_Forms_List_Table extends WP_List_Table {
 	 * @return array
 	 */
 	protected function get_bulk_actions() {
-		return array( 'delete' => __( 'Delete', 'ajsb-contact-form' ) );
+		return array( 'delete' => __( 'Delete', 'ajs-contact-form' ) );
 	}
 
 	/**
@@ -79,11 +79,11 @@ final class Ajsb_Contact_Form_Forms_List_Table extends WP_List_Table {
 		);
 
 		$actions = array(
-			'edit' => '<a href="' . esc_url( $edit ) . '">' . esc_html__( 'Edit', 'ajsb-contact-form' ) . '</a>',
+			'edit' => '<a href="' . esc_url( $edit ) . '">' . esc_html__( 'Edit', 'ajs-contact-form' ) . '</a>',
 		);
 
-		$actions['duplicate'] = '<a href="' . esc_url( wp_nonce_url( add_query_arg( array( 'page' => 'ajsb-contact-form', 'action' => 'duplicate', 'form' => absint( $item['id'] ) ), admin_url( 'admin.php' ) ), 'ajsb_cf_duplicate_' . absint( $item['id'] ) ) ) . '">' . esc_html__( 'Duplicate', 'ajsb-contact-form' ) . '</a>';
-		$actions['delete']    = '<a href="' . esc_url( wp_nonce_url( add_query_arg( array( 'page' => 'ajsb-contact-form', 'action' => 'delete', 'form' => absint( $item['id'] ) ), admin_url( 'admin.php' ) ), 'ajsb_cf_delete_' . absint( $item['id'] ) ) ) . '" onclick="return confirm(\'' . esc_js( __( 'Delete this form? Entries will be kept.', 'ajsb-contact-form' ) ) . '\');">' . esc_html__( 'Delete', 'ajsb-contact-form' ) . '</a>';
+		$actions['duplicate'] = '<a href="' . esc_url( wp_nonce_url( add_query_arg( array( 'page' => 'ajsb-contact-form', 'action' => 'duplicate', 'form' => absint( $item['id'] ) ), admin_url( 'admin.php' ) ), 'ajsb_cf_duplicate_' . absint( $item['id'] ) ) ) . '">' . esc_html__( 'Duplicate', 'ajs-contact-form' ) . '</a>';
+		$actions['delete']    = '<a href="' . esc_url( wp_nonce_url( add_query_arg( array( 'page' => 'ajsb-contact-form', 'action' => 'delete', 'form' => absint( $item['id'] ) ), admin_url( 'admin.php' ) ), 'ajsb_cf_delete_' . absint( $item['id'] ) ) ) . '" onclick="return confirm(\'' . esc_js( __( 'Delete this form? Entries will be kept.', 'ajs-contact-form' ) ) . '\');">' . esc_html__( 'Delete', 'ajs-contact-form' ) . '</a>';
 
 		return '<strong><a href="' . esc_url( $edit ) . '">' . esc_html( $item['title'] ) . '</a></strong>' . $this->row_actions( $actions );
 	}
@@ -96,7 +96,7 @@ final class Ajsb_Contact_Form_Forms_List_Table extends WP_List_Table {
 	 */
 	protected function column_shortcode( $item ) {
 		$shortcode = '[ajsb_contact_form id="' . absint( $item['id'] ) . '"]';
-		return '<code class="ajsb-cf-copy" title="' . esc_attr__( 'Click to copy', 'ajsb-contact-form' ) . '">' . esc_html( $shortcode ) . '</code>';
+		return '<code class="ajsb-cf-copy" title="' . esc_attr__( 'Click to copy', 'ajs-contact-form' ) . '">' . esc_html( $shortcode ) . '</code>';
 	}
 
 	/**
@@ -157,11 +157,11 @@ final class Ajsb_Contact_Form_Entries_List_Table extends WP_List_Table {
 	public function get_columns() {
 		return array(
 			'cb'        => '<input type="checkbox" />',
-			'id'        => __( 'ID', 'ajsb-contact-form' ),
-			'form'      => __( 'Form', 'ajsb-contact-form' ),
-			'submitter' => __( 'Submitter', 'ajsb-contact-form' ),
-			'date'      => __( 'Date', 'ajsb-contact-form' ),
-			'status'    => __( 'Status', 'ajsb-contact-form' ),
+			'id'        => __( 'ID', 'ajs-contact-form' ),
+			'form'      => __( 'Form', 'ajs-contact-form' ),
+			'submitter' => __( 'Submitter', 'ajs-contact-form' ),
+			'date'      => __( 'Date', 'ajs-contact-form' ),
+			'status'    => __( 'Status', 'ajs-contact-form' ),
 		);
 	}
 
@@ -172,9 +172,9 @@ final class Ajsb_Contact_Form_Entries_List_Table extends WP_List_Table {
 	 */
 	protected function get_bulk_actions() {
 		return array(
-			'mark_read'   => __( 'Mark as read', 'ajsb-contact-form' ),
-			'mark_unread' => __( 'Mark as unread', 'ajsb-contact-form' ),
-			'delete'      => __( 'Delete', 'ajsb-contact-form' ),
+			'mark_read'   => __( 'Mark as read', 'ajs-contact-form' ),
+			'mark_unread' => __( 'Mark as unread', 'ajs-contact-form' ),
+			'delete'      => __( 'Delete', 'ajs-contact-form' ),
 		);
 	}
 
@@ -204,16 +204,16 @@ final class Ajsb_Contact_Form_Entries_List_Table extends WP_List_Table {
 		);
 
 		$actions = array(
-			'view' => '<a href="' . esc_url( $view ) . '">' . esc_html__( 'View', 'ajsb-contact-form' ) . '</a>',
+			'view' => '<a href="' . esc_url( $view ) . '">' . esc_html__( 'View', 'ajs-contact-form' ) . '</a>',
 		);
 
 		if ( 'unread' === $item['status'] ) {
-			$actions['read'] = '<a href="' . esc_url( wp_nonce_url( add_query_arg( array( 'page' => 'ajsb-contact-form-entries', 'action' => 'mark_read', 'entry' => absint( $item['id'] ) ), admin_url( 'admin.php' ) ), 'ajsb_cf_entry_' . absint( $item['id'] ) ) ) . '">' . esc_html__( 'Mark read', 'ajsb-contact-form' ) . '</a>';
+			$actions['read'] = '<a href="' . esc_url( wp_nonce_url( add_query_arg( array( 'page' => 'ajsb-contact-form-entries', 'action' => 'mark_read', 'entry' => absint( $item['id'] ) ), admin_url( 'admin.php' ) ), 'ajsb_cf_entry_' . absint( $item['id'] ) ) ) . '">' . esc_html__( 'Mark read', 'ajs-contact-form' ) . '</a>';
 		} else {
-			$actions['unread'] = '<a href="' . esc_url( wp_nonce_url( add_query_arg( array( 'page' => 'ajsb-contact-form-entries', 'action' => 'mark_unread', 'entry' => absint( $item['id'] ) ), admin_url( 'admin.php' ) ), 'ajsb_cf_entry_' . absint( $item['id'] ) ) ) . '">' . esc_html__( 'Mark unread', 'ajsb-contact-form' ) . '</a>';
+			$actions['unread'] = '<a href="' . esc_url( wp_nonce_url( add_query_arg( array( 'page' => 'ajsb-contact-form-entries', 'action' => 'mark_unread', 'entry' => absint( $item['id'] ) ), admin_url( 'admin.php' ) ), 'ajsb_cf_entry_' . absint( $item['id'] ) ) ) . '">' . esc_html__( 'Mark unread', 'ajs-contact-form' ) . '</a>';
 		}
 
-		$actions['delete'] = '<a href="' . esc_url( wp_nonce_url( add_query_arg( array( 'page' => 'ajsb-contact-form-entries', 'action' => 'delete', 'entry' => absint( $item['id'] ) ), admin_url( 'admin.php' ) ), 'ajsb_cf_entry_' . absint( $item['id'] ) ) ) . '" onclick="return confirm(\'' . esc_js( __( 'Delete this entry permanently?', 'ajsb-contact-form' ) ) . '\');">' . esc_html__( 'Delete', 'ajsb-contact-form' ) . '</a>';
+		$actions['delete'] = '<a href="' . esc_url( wp_nonce_url( add_query_arg( array( 'page' => 'ajsb-contact-form-entries', 'action' => 'delete', 'entry' => absint( $item['id'] ) ), admin_url( 'admin.php' ) ), 'ajsb_cf_entry_' . absint( $item['id'] ) ) ) . '" onclick="return confirm(\'' . esc_js( __( 'Delete this entry permanently?', 'ajs-contact-form' ) ) . '\');">' . esc_html__( 'Delete', 'ajs-contact-form' ) . '</a>';
 
 		return '<a href="' . esc_url( $view ) . '"><strong>#' . absint( $item['id'] ) . '</strong></a>' . $this->row_actions( $actions );
 	}
@@ -242,7 +242,7 @@ final class Ajsb_Contact_Form_Entries_List_Table extends WP_List_Table {
 				return esc_html( $value );
 			}
 		}
-		return '<span class="description">' . esc_html__( 'Anonymous', 'ajsb-contact-form' ) . '</span>';
+		return '<span class="description">' . esc_html__( 'Anonymous', 'ajs-contact-form' ) . '</span>';
 	}
 
 	/**
@@ -263,7 +263,7 @@ final class Ajsb_Contact_Form_Entries_List_Table extends WP_List_Table {
 	 */
 	protected function column_status( $item ) {
 		$status = 'read' === $item['status'] ? 'read' : 'unread';
-		return '<span class="ajsb-cf-status ajsb-cf-status--' . esc_attr( $status ) . '">' . ( 'read' === $status ? esc_html__( 'Read', 'ajsb-contact-form' ) : esc_html__( 'Unread', 'ajsb-contact-form' ) ) . '</span>';
+		return '<span class="ajsb-cf-status ajsb-cf-status--' . esc_attr( $status ) . '">' . ( 'read' === $status ? esc_html__( 'Read', 'ajs-contact-form' ) : esc_html__( 'Unread', 'ajs-contact-form' ) ) . '</span>';
 	}
 
 	/**

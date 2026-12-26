@@ -26,7 +26,7 @@ final class Ajsb_Contact_Form_Mail {
 
 		$subject = ajsb_contact_form_get( $mail, 'subject', '' );
 		if ( '' === $subject ) {
-			$subject = ajsb_contact_form_get( $template, 'subject', sprintf( /* translators: %s: form title. */ __( 'New submission: %s', 'ajsb-contact-form' ), ajsb_contact_form_get( $form, 'title', '' ) ) );
+			$subject = ajsb_contact_form_get( $template, 'subject', sprintf( /* translators: %s: form title. */ __( 'New submission: %s', 'ajs-contact-form' ), ajsb_contact_form_get( $form, 'title', '' ) ) );
 		}
 
 		$body = ajsb_contact_form_get( $mail, 'body', '' );

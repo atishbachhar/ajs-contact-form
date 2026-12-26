@@ -38,7 +38,7 @@ final class Ajsb_Contact_Form_Entries {
 			}
 		}
 
-		$title = sprintf( /* translators: 1: form title, 2: submitter name. */ __( '%1$s — %2$s', 'ajsb-contact-form' ), ajsb_contact_form_get( $form, 'title', __( 'Form', 'ajsb-contact-form' ) ), '' !== $name ? $name : __( 'Anonymous', 'ajsb-contact-form' ) );
+		$title = sprintf( /* translators: 1: form title, 2: submitter name. */ __( '%1$s — %2$s', 'ajs-contact-form' ), ajsb_contact_form_get( $form, 'title', __( 'Form', 'ajs-contact-form' ) ), '' !== $name ? $name : __( 'Anonymous', 'ajs-contact-form' ) );
 
 		$entry_id = wp_insert_post(
 			array(

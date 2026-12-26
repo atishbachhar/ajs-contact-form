@@ -65,12 +65,12 @@ final class Ajsb_Contact_Form_Submission {
 	public static function process( $form_id ) {
 		$form = Ajsb_Contact_Form_Forms::get( $form_id );
 		if ( ! $form ) {
-			return self::response( false, __( 'This form no longer exists.', 'ajsb-contact-form' ), array( 'form_missing' => true ) );
+			return self::response( false, __( 'This form no longer exists.', 'ajs-contact-form' ), array( 'form_missing' => true ) );
 		}
 
 		$nonce = isset( $_POST['ajsb_cf_nonce'] ) ? sanitize_text_field( wp_unslash( $_POST['ajsb_cf_nonce'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Missing -- verified here.
 		if ( ! wp_verify_nonce( $nonce, 'ajsb_cf_submit_' . $form_id ) ) {
-			return self::response( false, __( 'Your session expired. Please reload the page and try again.', 'ajsb-contact-form' ), array( 'nonce_failed' => true ), 403 );
+			return self::response( false, __( 'Your session expired. Please reload the page and try again.', 'ajs-contact-form' ), array( 'nonce_failed' => true ), 403 );
 		}
 
 		$spam = Ajsb_Contact_Form_Security::spam_check( $form_id );
@@ -100,7 +100,7 @@ final class Ajsb_Contact_Form_Submission {
 			self::webhooks( $form, array( 'fields' => $clean ), 'validation_failed' );
 			do_action( 'ajsb_contact_form_validation_failed', $form, $errors );
 
-			return self::response( false, __( 'Please check the highlighted fields.', 'ajsb-contact-form' ), array( 'errors' => $errors ), 400 );
+			return self::response( false, __( 'Please check the highlighted fields.', 'ajs-contact-form' ), array( 'errors' => $errors ), 400 );
 		}
 
 		$submission = array(
@@ -140,7 +140,7 @@ final class Ajsb_Contact_Form_Submission {
 		do_action( 'ajsb_contact_form_submitted', $submission, $form );
 
 		$message  = ajsb_contact_form_get( $form, array( 'settings', 'success_message' ), '' );
-		$message  = '' !== $message ? $message : Ajsb_Contact_Form_Settings::get( 'success_message', __( 'Thank you! Your message has been sent.', 'ajsb-contact-form' ) );
+		$message  = '' !== $message ? $message : Ajsb_Contact_Form_Settings::get( 'success_message', __( 'Thank you! Your message has been sent.', 'ajs-contact-form' ) );
 		$redirect = '';
 		if ( ajsb_contact_form_bool( ajsb_contact_form_get( $form, array( 'settings', 'redirect_enabled' ), 0 ) ) ) {
 			$redirect = esc_url_raw( ajsb_contact_form_get( $form, array( 'settings', 'redirect_url' ), '' ) );
@@ -187,18 +187,18 @@ final class Ajsb_Contact_Form_Submission {
 				}
 
 				if ( count( $files ) >= $limit ) {
-					$result['errors'][ $name ] = sprintf( /* translators: %s: maximum number of files. */ __( 'You may upload at most %s file(s).', 'ajsb-contact-form' ), $limit );
+					$result['errors'][ $name ] = sprintf( /* translators: %s: maximum number of files. */ __( 'You may upload at most %s file(s).', 'ajs-contact-form' ), $limit );
 					break;
 				}
 
 				if ( absint( $uploads['error'][ $name ][ $i ] ) !== UPLOAD_ERR_OK || absint( $uploads['size'][ $name ][ $i ] ) > $maxsize ) {
-					$result['errors'][ $name ] = __( 'This file could not be uploaded. Please check its size.', 'ajsb-contact-form' );
+					$result['errors'][ $name ] = __( 'This file could not be uploaded. Please check its size.', 'ajs-contact-form' );
 					continue;
 				}
 
 				$extension = strtolower( pathinfo( $file_name, PATHINFO_EXTENSION ) );
 				if ( ! empty( $types ) && ! in_array( $extension, $types, true ) ) {
-					$result['errors'][ $name ] = ajsb_contact_form_get( $form, array( 'messages', 'file_type' ), __( 'This file type is not allowed.', 'ajsb-contact-form' ) );
+					$result['errors'][ $name ] = ajsb_contact_form_get( $form, array( 'messages', 'file_type' ), __( 'This file type is not allowed.', 'ajs-contact-form' ) );
 					continue;
 				}
 
@@ -255,7 +255,7 @@ final class Ajsb_Contact_Form_Submission {
 			if ( ! empty( $files ) ) {
 				$result['files'][ $name ] = $files;
 			} elseif ( ! empty( $field['required'] ) && empty( $result['errors'][ $name ] ) ) {
-				$result['errors'][ $name ] = __( 'Please upload a file.', 'ajsb-contact-form' );
+				$result['errors'][ $name ] = __( 'Please upload a file.', 'ajs-contact-form' );
 			}
 		}
 

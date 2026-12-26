@@ -48,7 +48,7 @@ final class Ajsb_Contact_Form_Security {
 	 */
 	public static function verify_admin_request( $action, $field = '_wpnonce' ) {
 		if ( ! self::can_manage() ) {
-			wp_die( esc_html__( 'You do not have permission to manage contact forms.', 'ajsb-contact-form' ), '', array( 'response' => 403 ) );
+			wp_die( esc_html__( 'You do not have permission to manage contact forms.', 'ajs-contact-form' ), '', array( 'response' => 403 ) );
 		}
 		check_admin_referer( $action, $field );
 	}
@@ -387,7 +387,7 @@ final class Ajsb_Contact_Form_Security {
 	 */
 	public static function spam_check( $form_id ) {
 		if ( ! self::honeypot_ok() || ! self::elapsed_time_ok() || ! self::rate_limit_ok( $form_id ) || ! self::recaptcha_ok() ) {
-			return __( 'Your submission could not be accepted. Please try again later.', 'ajsb-contact-form' );
+			return __( 'Your submission could not be accepted. Please try again later.', 'ajs-contact-form' );
 		}
 
 		/**

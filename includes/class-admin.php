@@ -42,8 +42,8 @@ final class Ajsb_Contact_Form_Admin {
 		$capability = Ajsb_Contact_Form_Security::capability();
 
 		add_menu_page(
-			__( 'AJS Contact Form', 'ajsb-contact-form' ),
-			__( 'AJS Contact Form', 'ajsb-contact-form' ),
+			__( 'AJS Contact Form', 'ajs-contact-form' ),
+			__( 'AJS Contact Form', 'ajs-contact-form' ),
 			$capability,
 			self::SLUG,
 			array( __CLASS__, 'forms_page' ),
@@ -51,11 +51,11 @@ final class Ajsb_Contact_Form_Admin {
 			26
 		);
 
-		add_submenu_page( self::SLUG, __( 'All Forms', 'ajsb-contact-form' ), __( 'All Forms', 'ajsb-contact-form' ), $capability, self::SLUG, array( __CLASS__, 'forms_page' ) );
-		add_submenu_page( self::SLUG, __( 'Add New Form', 'ajsb-contact-form' ), __( 'Add New', 'ajsb-contact-form' ), $capability, 'ajsb-contact-form-editor', array( __CLASS__, 'editor_page' ) );
-		add_submenu_page( self::SLUG, __( 'Form Entries', 'ajsb-contact-form' ), __( 'Entries', 'ajsb-contact-form' ), $capability, 'ajsb-contact-form-entries', array( __CLASS__, 'entries_page' ) );
-		add_submenu_page( self::SLUG, __( 'Entry Details', 'ajsb-contact-form' ), __( 'Entry Details', 'ajsb-contact-form' ), $capability, 'ajsb-contact-form-entry', array( __CLASS__, 'entry_page' ) );
-		add_submenu_page( self::SLUG, __( 'AJS Contact Form Settings', 'ajsb-contact-form' ), __( 'Settings', 'ajsb-contact-form' ), $capability, Ajsb_Contact_Form_Settings::PAGE, array( __CLASS__, 'settings_page' ) );
+		add_submenu_page( self::SLUG, __( 'All Forms', 'ajs-contact-form' ), __( 'All Forms', 'ajs-contact-form' ), $capability, self::SLUG, array( __CLASS__, 'forms_page' ) );
+		add_submenu_page( self::SLUG, __( 'Add New Form', 'ajs-contact-form' ), __( 'Add New', 'ajs-contact-form' ), $capability, 'ajsb-contact-form-editor', array( __CLASS__, 'editor_page' ) );
+		add_submenu_page( self::SLUG, __( 'Form Entries', 'ajs-contact-form' ), __( 'Entries', 'ajs-contact-form' ), $capability, 'ajsb-contact-form-entries', array( __CLASS__, 'entries_page' ) );
+		add_submenu_page( self::SLUG, __( 'Entry Details', 'ajs-contact-form' ), __( 'Entry Details', 'ajs-contact-form' ), $capability, 'ajsb-contact-form-entry', array( __CLASS__, 'entry_page' ) );
+		add_submenu_page( self::SLUG, __( 'AJS Contact Form Settings', 'ajs-contact-form' ), __( 'Settings', 'ajs-contact-form' ), $capability, Ajsb_Contact_Form_Settings::PAGE, array( __CLASS__, 'settings_page' ) );
 	}
 
 	/**
@@ -131,10 +131,10 @@ final class Ajsb_Contact_Form_Admin {
 
 			if ( 'duplicate' === $form_action ) {
 				$new_id = Ajsb_Contact_Form_Forms::duplicate( $form_id );
-				self::$notice = is_wp_error( $new_id ) ? array( 'error', $new_id->get_error_message() ) : array( 'success', __( 'Form duplicated.', 'ajsb-contact-form' ) );
+				self::$notice = is_wp_error( $new_id ) ? array( 'error', $new_id->get_error_message() ) : array( 'success', __( 'Form duplicated.', 'ajs-contact-form' ) );
 			} else {
 				Ajsb_Contact_Form_Forms::delete( $form_id );
-				self::$notice = array( 'success', __( 'Form deleted.', 'ajsb-contact-form' ) );
+				self::$notice = array( 'success', __( 'Form deleted.', 'ajs-contact-form' ) );
 			}
 		}
 
@@ -144,7 +144,7 @@ final class Ajsb_Contact_Form_Admin {
 			foreach ( array_map( 'absint', (array) $_POST['form_ids'] ) as $form_id ) { // phpcs:ignore WordPress.Security.NonceVerification.Missing -- nonce verified above.
 				Ajsb_Contact_Form_Forms::delete( $form_id );
 			}
-			self::$notice = array( 'success', __( 'Selected forms deleted.', 'ajsb-contact-form' ) );
+			self::$notice = array( 'success', __( 'Selected forms deleted.', 'ajs-contact-form' ) );
 		}
 
 		// CSV export.
@@ -161,7 +161,7 @@ final class Ajsb_Contact_Form_Admin {
 
 			if ( 'delete' === $entry_action ) {
 				Ajsb_Contact_Form_Entries::delete( $entry_id );
-				self::$notice = array( 'success', __( 'Entry deleted.', 'ajsb-contact-form' ) );
+				self::$notice = array( 'success', __( 'Entry deleted.', 'ajs-contact-form' ) );
 			} else {
 				Ajsb_Contact_Form_Entries::set_status( $entry_id, 'mark_read' === $entry_action ? 'read' : 'unread' );
 			}
@@ -177,7 +177,7 @@ final class Ajsb_Contact_Form_Admin {
 					Ajsb_Contact_Form_Entries::set_status( $entry_id, 'mark_read' === $_POST['action'] ? 'read' : 'unread' ); // phpcs:ignore WordPress.Security.NonceVerification.Missing -- nonce verified above.
 				}
 			}
-			self::$notice = array( 'success', __( 'Selected entries updated.', 'ajsb-contact-form' ) );
+			self::$notice = array( 'success', __( 'Selected entries updated.', 'ajs-contact-form' ) );
 		}
 	}
 
@@ -198,15 +198,15 @@ final class Ajsb_Contact_Form_Admin {
 			'ajsb-cf-admin',
 			'ajsbContactFormAdmin',
 			array(
-				'copyLabel'     => __( 'Shortcode copied', 'ajsb-contact-form' ),
-				'addRow'        => __( 'Add rule', 'ajsb-contact-form' ),
-				'removeRow'     => __( 'Remove', 'ajsb-contact-form' ),
-				'confirmDelete' => __( 'Delete permanently?', 'ajsb-contact-form' ),
-				'rowLabel'      => __( 'Row', 'ajsb-contact-form' ),
-				'columnLabel'   => __( 'Column', 'ajsb-contact-form' ),
-				'emptyColumn'   => __( 'Empty column', 'ajsb-contact-form' ),
-				'noRows'        => __( 'No rows yet. Add a row to start building your grid.', 'ajsb-contact-form' ),
-				'autoFill'      => __( 'Auto-fill from fields', 'ajsb-contact-form' ),
+				'copyLabel'     => __( 'Shortcode copied', 'ajs-contact-form' ),
+				'addRow'        => __( 'Add rule', 'ajs-contact-form' ),
+				'removeRow'     => __( 'Remove', 'ajs-contact-form' ),
+				'confirmDelete' => __( 'Delete permanently?', 'ajs-contact-form' ),
+				'rowLabel'      => __( 'Row', 'ajs-contact-form' ),
+				'columnLabel'   => __( 'Column', 'ajs-contact-form' ),
+				'emptyColumn'   => __( 'Empty column', 'ajs-contact-form' ),
+				'noRows'        => __( 'No rows yet. Add a row to start building your grid.', 'ajs-contact-form' ),
+				'autoFill'      => __( 'Auto-fill from fields', 'ajs-contact-form' ),
 			)
 		);
 	}
@@ -218,7 +218,7 @@ final class Ajsb_Contact_Form_Admin {
 	 */
 	public static function notices() {
 		if ( isset( $_GET['saved'] ) && '1' === sanitize_text_field( wp_unslash( $_GET['saved'] ) ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- display only.
-			echo '<div class="notice notice-success is-dismissible"><p>' . esc_html__( 'Form saved.', 'ajsb-contact-form' ) . '</p></div>';
+			echo '<div class="notice notice-success is-dismissible"><p>' . esc_html__( 'Form saved.', 'ajs-contact-form' ) . '</p></div>';
 		}
 
 		if ( self::$notice ) {
@@ -236,7 +236,7 @@ final class Ajsb_Contact_Form_Admin {
 	public static function action_links( $links ) {
 		array_unshift(
 			$links,
-			'<a href="' . esc_url( admin_url( 'admin.php?page=' . Ajsb_Contact_Form_Settings::PAGE ) ) . '">' . esc_html__( 'Settings', 'ajsb-contact-form' ) . '</a>'
+			'<a href="' . esc_url( admin_url( 'admin.php?page=' . Ajsb_Contact_Form_Settings::PAGE ) ) . '">' . esc_html__( 'Settings', 'ajs-contact-form' ) . '</a>'
 		);
 		return $links;
 	}
@@ -253,13 +253,13 @@ final class Ajsb_Contact_Form_Admin {
 
 		wp_add_dashboard_widget(
 			'ajsb_cf_dashboard',
-			__( 'AJS Contact Form', 'ajsb-contact-form' ),
+			__( 'AJS Contact Form', 'ajs-contact-form' ),
 			static function () {
 				$forms  = Ajsb_Contact_Form_Forms::count();
 				$unread = Ajsb_Contact_Form_Entries::count( 0, true );
 				$total  = Ajsb_Contact_Form_Entries::count();
-				echo '<p>' . esc_html( sprintf( /* translators: 1: forms, 2: entries, 3: unread. */ __( '%1$d forms • %2$d entries • %3$d unread', 'ajsb-contact-form' ), $forms, $total, $unread ) ) . '</p>';
-				echo '<p><a class="button" href="' . esc_url( admin_url( 'admin.php?page=ajsb-contact-form-entries' ) ) . '">' . esc_html__( 'View entries', 'ajsb-contact-form' ) . '</a></p>';
+				echo '<p>' . esc_html( sprintf( /* translators: 1: forms, 2: entries, 3: unread. */ __( '%1$d forms • %2$d entries • %3$d unread', 'ajs-contact-form' ), $forms, $total, $unread ) ) . '</p>';
+				echo '<p><a class="button" href="' . esc_url( admin_url( 'admin.php?page=ajsb-contact-form-entries' ) ) . '">' . esc_html__( 'View entries', 'ajs-contact-form' ) . '</a></p>';
 			}
 		);
 	}
@@ -274,8 +274,8 @@ final class Ajsb_Contact_Form_Admin {
 		$table->prepare_items();
 
 		echo '<div class="wrap ajsb-cf-wrap">';
-		echo '<h1 class="wp-heading-inline">' . esc_html__( 'AJS Contact Forms', 'ajsb-contact-form' ) . '</h1>';
-		echo '<a href="' . esc_url( admin_url( 'admin.php?page=ajsb-contact-form-editor' ) ) . '" class="page-title-action">' . esc_html__( 'Add New', 'ajsb-contact-form' ) . '</a>';
+		echo '<h1 class="wp-heading-inline">' . esc_html__( 'AJS Contact Forms', 'ajs-contact-form' ) . '</h1>';
+		echo '<a href="' . esc_url( admin_url( 'admin.php?page=ajsb-contact-form-editor' ) ) . '" class="page-title-action">' . esc_html__( 'Add New', 'ajs-contact-form' ) . '</a>';
 		echo '<hr class="wp-header-end" />';
 		echo '<form method="post">';
 		echo '<input type="hidden" name="page" value="' . esc_attr( self::SLUG ) . '" />';
@@ -293,7 +293,7 @@ final class Ajsb_Contact_Form_Admin {
 		$form_id = absint( $_GET['form'] ?? 0 ); // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- display only.
 		$form    = $form_id > 0 ? Ajsb_Contact_Form_Forms::get( $form_id ) : Ajsb_Contact_Form_Forms::default_form();
 		if ( $form_id > 0 && ! $form ) {
-			wp_die( esc_html__( 'Form not found.', 'ajsb-contact-form' ) );
+			wp_die( esc_html__( 'Form not found.', 'ajs-contact-form' ) );
 		}
 
 		if ( ! is_array( $form ) ) {
@@ -301,14 +301,14 @@ final class Ajsb_Contact_Form_Admin {
 		}
 
 		$tabs = array(
-			'form'     => __( 'Form', 'ajsb-contact-form' ),
-			'layout'   => __( 'Layout', 'ajsb-contact-form' ),
-			'mail'     => __( 'Mail', 'ajsb-contact-form' ),
-			'messages' => __( 'Messages', 'ajsb-contact-form' ),
-			'settings' => __( 'Form settings', 'ajsb-contact-form' ),
-			'logic'    => __( 'Conditional logic', 'ajsb-contact-form' ),
-			'steps'    => __( 'Multi-step', 'ajsb-contact-form' ),
-			'spam'     => __( 'Spam & webhooks', 'ajsb-contact-form' ),
+			'form'     => __( 'Form', 'ajs-contact-form' ),
+			'layout'   => __( 'Layout', 'ajs-contact-form' ),
+			'mail'     => __( 'Mail', 'ajs-contact-form' ),
+			'messages' => __( 'Messages', 'ajs-contact-form' ),
+			'settings' => __( 'Form settings', 'ajs-contact-form' ),
+			'logic'    => __( 'Conditional logic', 'ajs-contact-form' ),
+			'steps'    => __( 'Multi-step', 'ajs-contact-form' ),
+			'spam'     => __( 'Spam & webhooks', 'ajs-contact-form' ),
 		);
 
 		$active = isset( $_GET['tab'] ) ? sanitize_key( wp_unslash( $_GET['tab'] ) ) : 'form'; // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- display only.
@@ -317,14 +317,14 @@ final class Ajsb_Contact_Form_Admin {
 		}
 
 		echo '<div class="wrap ajsb-cf-wrap ajsb-cf-editor">';
-		echo '<h1>' . ( $form_id > 0 ? esc_html__( 'Edit form', 'ajsb-contact-form' ) : esc_html__( 'New form', 'ajsb-contact-form' ) ) . '</h1>';
+		echo '<h1>' . ( $form_id > 0 ? esc_html__( 'Edit form', 'ajs-contact-form' ) : esc_html__( 'New form', 'ajs-contact-form' ) ) . '</h1>';
 		echo '<form method="post" action="">';
 		wp_nonce_field( 'ajsb_cf_save_form_' . $form_id );
 		echo '<input type="hidden" name="ajsb_cf_form_id" value="' . absint( $form_id ) . '" />';
 		echo '<input type="hidden" name="ajsb_cf_save" value="1" />';
 		echo '<input type="hidden" name="ajsb_cf_active_tab" value="' . esc_attr( $active ) . '" />';
 
-		echo '<p class="ajsb-cf-title-row"><label for="ajsb_cf_title">' . esc_html__( 'Form title', 'ajsb-contact-form' ) . '</label> ';
+		echo '<p class="ajsb-cf-title-row"><label for="ajsb_cf_title">' . esc_html__( 'Form title', 'ajs-contact-form' ) . '</label> ';
 		echo '<input type="text" id="ajsb_cf_title" class="regular-text" name="ajsb_cf[title]" value="' . esc_attr( $form['title'] ) . '" /></p>';
 
 		echo '<nav class="nav-tab-wrapper ajsb-cf-tabs">';
@@ -362,7 +362,7 @@ final class Ajsb_Contact_Form_Admin {
 		}
 
 		echo '</div>';
-		submit_button( __( 'Save form', 'ajsb-contact-form' ) );
+		submit_button( __( 'Save form', 'ajs-contact-form' ) );
 		echo '</form></div>';
 	}
 
@@ -373,14 +373,14 @@ final class Ajsb_Contact_Form_Admin {
 	 * @return void
 	 */
 	private static function panel_form( $form ) {
-		echo '<p class="description">' . esc_html__( 'Build your form with tags. Click a field button to insert a tag; use * after a field type to make it required.', 'ajsb-contact-form' ) . '</p>';
+		echo '<p class="description">' . esc_html__( 'Build your form with tags. Click a field button to insert a tag; use * after a field type to make it required.', 'ajs-contact-form' ) . '</p>';
 		echo '<div class="ajsb-cf-tag-buttons">';
 		foreach ( Ajsb_Contact_Form_Fields::definitions() as $key => $definition ) {
 			echo '<button type="button" class="button ajsb-cf-tag-button" data-tag="' . esc_attr( $definition['tag'] ) . '"><span class="dashicons ' . esc_attr( $definition['icon'] ) . '"></span> ' . esc_html( $definition['label'] ) . '</button>';
 		}
 		echo '</div>';
 		echo '<textarea id="ajsb_cf_form" name="ajsb_cf[form]" class="large-text code ajsb-cf-form-template" rows="18">' . esc_textarea( $form['form'] ) . '</textarea>';
-		echo '<p class="description">' . esc_html__( 'Example: [text* your-name label "Your name"] [email* your-email] [textarea your-message] [submit "Send"]', 'ajsb-contact-form' ) . '</p>';
+		echo '<p class="description">' . esc_html__( 'Example: [text* your-name label "Your name"] [email* your-email] [textarea your-message] [submit "Send"]', 'ajs-contact-form' ) . '</p>';
 	}
 
 	/**
@@ -411,25 +411,25 @@ final class Ajsb_Contact_Form_Admin {
 			$js_fields[]     = $fields[ $name ];
 		}
 
-		echo '<p class="description">' . esc_html__( 'Arrange fields into responsive rows and columns. Fields not placed in the grid render below it in template order.', 'ajsb-contact-form' ) . '</p>';
+		echo '<p class="description">' . esc_html__( 'Arrange fields into responsive rows and columns. Fields not placed in the grid render below it in template order.', 'ajs-contact-form' ) . '</p>';
 
 		echo '<table class="form-table"><tbody>';
-		echo '<tr><th scope="row">' . esc_html__( 'Use grid layout', 'ajsb-contact-form' ) . '</th><td>';
+		echo '<tr><th scope="row">' . esc_html__( 'Use grid layout', 'ajs-contact-form' ) . '</th><td>';
 		echo '<input type="hidden" name="ajsb_cf[layout][enabled]" value="0" />';
-		echo '<label><input type="checkbox" name="ajsb_cf[layout][enabled]" value="1" ' . checked( ajsb_contact_form_bool( ajsb_contact_form_get( $layout, 'enabled', 0 ) ), true, false ) . ' /> ' . esc_html__( 'Render fields using the grid below', 'ajsb-contact-form' ) . '</label>';
-		echo '<p class="description">' . esc_html__( 'Leave unchecked to ignore the grid and use the form template order.', 'ajsb-contact-form' ) . '</p>';
+		echo '<label><input type="checkbox" name="ajsb_cf[layout][enabled]" value="1" ' . checked( ajsb_contact_form_bool( ajsb_contact_form_get( $layout, 'enabled', 0 ) ), true, false ) . ' /> ' . esc_html__( 'Render fields using the grid below', 'ajs-contact-form' ) . '</label>';
+		echo '<p class="description">' . esc_html__( 'Leave unchecked to ignore the grid and use the form template order.', 'ajs-contact-form' ) . '</p>';
 		echo '</td></tr>';
 		echo '</tbody></table>';
 
 		echo '<div class="ajsb-cf-grid-builder" data-fields="' . esc_attr( wp_json_encode( $js_fields ) ) . '">';
 		echo '<div class="ajsb-cf-grid-toolbar">';
-		echo '<button type="button" class="button ajsb-cf-grid-auto">' . esc_html__( 'Auto-fill from fields', 'ajsb-contact-form' ) . '</button>';
-		echo '<span class="description">' . esc_html__( 'Choose fields in each column. Use each field only once.', 'ajsb-contact-form' ) . '</span>';
+		echo '<button type="button" class="button ajsb-cf-grid-auto">' . esc_html__( 'Auto-fill from fields', 'ajs-contact-form' ) . '</button>';
+		echo '<span class="description">' . esc_html__( 'Choose fields in each column. Use each field only once.', 'ajs-contact-form' ) . '</span>';
 		echo '</div>';
 
 		echo '<div class="ajsb-cf-grid-rows">';
 		if ( empty( $rows ) ) {
-			echo '<p class="ajsb-cf-grid-empty description">' . esc_html__( 'No rows yet. Add a row to start building your grid.', 'ajsb-contact-form' ) . '</p>';
+			echo '<p class="ajsb-cf-grid-empty description">' . esc_html__( 'No rows yet. Add a row to start building your grid.', 'ajs-contact-form' ) . '</p>';
 		} else {
 			foreach ( $rows as $index => $row ) {
 				self::grid_row( $index, $row, $fields );
@@ -437,10 +437,10 @@ final class Ajsb_Contact_Form_Admin {
 		}
 		echo '</div>';
 
-		echo '<button type="button" class="button ajsb-cf-grid-add-row">' . esc_html__( 'Add row', 'ajsb-contact-form' ) . '</button>';
+		echo '<button type="button" class="button ajsb-cf-grid-add-row">' . esc_html__( 'Add row', 'ajs-contact-form' ) . '</button>';
 
 		echo '<div class="ajsb-cf-grid-preview-wrap">';
-		echo '<h3>' . esc_html__( 'Preview', 'ajsb-contact-form' ) . '</h3>';
+		echo '<h3>' . esc_html__( 'Preview', 'ajs-contact-form' ) . '</h3>';
 		echo '<div class="ajsb-cf-grid-preview"></div>';
 		echo '</div>';
 
@@ -461,27 +461,27 @@ final class Ajsb_Contact_Form_Admin {
 	private static function grid_row( $index, $row, $fields ) {
 		$columns = isset( $row['columns'] ) ? max( 1, min( 4, absint( $row['columns'] ) ) ) : 2;
 		$saved   = isset( $row['fields'] ) && is_array( $row['fields'] ) ? $row['fields'] : array();
-		$title   = is_numeric( $index ) ? sprintf( /* translators: %d: row number. */ __( 'Row %d', 'ajsb-contact-form' ), absint( $index ) + 1 ) : __( 'New row', 'ajsb-contact-form' );
+		$title   = is_numeric( $index ) ? sprintf( /* translators: %d: row number. */ __( 'Row %d', 'ajs-contact-form' ), absint( $index ) + 1 ) : __( 'New row', 'ajs-contact-form' );
 
 		echo '<div class="ajsb-cf-grid-row-editor" data-index="' . esc_attr( $index ) . '">';
 		echo '<div class="ajsb-cf-grid-row-head">';
 		echo '<strong class="ajsb-cf-grid-row-title">' . esc_html( $title ) . '</strong>';
-		echo '<label class="ajsb-cf-grid-columns-label">' . esc_html__( 'Columns', 'ajsb-contact-form' ) . ' ';
+		echo '<label class="ajsb-cf-grid-columns-label">' . esc_html__( 'Columns', 'ajs-contact-form' ) . ' ';
 		echo '<select class="ajsb-cf-grid-columns" name="ajsb_cf[layout][rows][' . esc_attr( $index ) . '][columns]">';
 		foreach ( array( 1, 2, 3, 4 ) as $count ) {
 			echo '<option value="' . absint( $count ) . '" ' . selected( $columns, $count, false ) . '>' . absint( $count ) . '</option>';
 		}
 		echo '</select></label>';
-		echo '<button type="button" class="button-link ajsb-cf-grid-move-up" aria-label="' . esc_attr__( 'Move row up', 'ajsb-contact-form' ) . '">&uarr;</button>';
-		echo '<button type="button" class="button-link ajsb-cf-grid-move-down" aria-label="' . esc_attr__( 'Move row down', 'ajsb-contact-form' ) . '">&darr;</button>';
-		echo '<button type="button" class="button-link ajsb-cf-grid-remove-row">' . esc_html__( 'Remove row', 'ajsb-contact-form' ) . '</button>';
+		echo '<button type="button" class="button-link ajsb-cf-grid-move-up" aria-label="' . esc_attr__( 'Move row up', 'ajs-contact-form' ) . '">&uarr;</button>';
+		echo '<button type="button" class="button-link ajsb-cf-grid-move-down" aria-label="' . esc_attr__( 'Move row down', 'ajs-contact-form' ) . '">&darr;</button>';
+		echo '<button type="button" class="button-link ajsb-cf-grid-remove-row">' . esc_html__( 'Remove row', 'ajs-contact-form' ) . '</button>';
 		echo '</div>';
 
 		echo '<div class="ajsb-cf-grid-cols">';
 		for ( $column = 0; $column < $columns; $column++ ) {
 			$selected = isset( $saved[ $column ] ) ? (array) $saved[ $column ] : array();
 			echo '<div class="ajsb-cf-grid-col-editor" data-column="' . absint( $column ) . '">';
-			echo '<label>' . sprintf( /* translators: %d: column number. */ esc_html__( 'Column %d', 'ajsb-contact-form' ), absint( $column + 1 ) ) . '</label>';
+			echo '<label>' . sprintf( /* translators: %d: column number. */ esc_html__( 'Column %d', 'ajs-contact-form' ), absint( $column + 1 ) ) . '</label>';
 			echo '<select multiple="multiple" size="5" name="ajsb_cf[layout][rows][' . esc_attr( $index ) . '][fields][' . absint( $column ) . '][]">';
 			foreach ( $fields as $name => $field ) {
 				echo '<option value="' . esc_attr( $name ) . '" ' . selected( in_array( $name, $selected, true ), true, false ) . '>' . esc_html( $field['label'] ) . ' (' . esc_html( $name ) . ')</option>';
@@ -503,19 +503,19 @@ final class Ajsb_Contact_Form_Admin {
 		$templates = Ajsb_Contact_Form_Settings::templates();
 
 		echo '<table class="form-table"><tbody>';
-		echo '<tr><th scope="row">' . esc_html__( 'Email template', 'ajsb-contact-form' ) . '</th><td><select name="ajsb_cf[mail][template]">';
+		echo '<tr><th scope="row">' . esc_html__( 'Email template', 'ajs-contact-form' ) . '</th><td><select name="ajsb_cf[mail][template]">';
 		foreach ( $templates as $key => $template ) {
 			echo '<option value="' . esc_attr( $key ) . '" ' . selected( $mail['template'], $key, false ) . '>' . esc_html( $template['name'] ) . '</option>';
 		}
-		echo '</select><p class="description">' . esc_html__( 'Choose a template from Settings. Leaving subject/body empty below uses the template.', 'ajsb-contact-form' ) . '</p></td></tr>';
+		echo '</select><p class="description">' . esc_html__( 'Choose a template from Settings. Leaving subject/body empty below uses the template.', 'ajs-contact-form' ) . '</p></td></tr>';
 
 		$text_fields = array(
-			'to'       => __( 'To', 'ajsb-contact-form' ),
-			'from'     => __( 'From email', 'ajsb-contact-form' ),
-			'reply_to' => __( 'Reply-To', 'ajsb-contact-form' ),
-			'cc'       => __( 'Cc', 'ajsb-contact-form' ),
-			'bcc'      => __( 'Bcc', 'ajsb-contact-form' ),
-			'subject'  => __( 'Subject', 'ajsb-contact-form' ),
+			'to'       => __( 'To', 'ajs-contact-form' ),
+			'from'     => __( 'From email', 'ajs-contact-form' ),
+			'reply_to' => __( 'Reply-To', 'ajs-contact-form' ),
+			'cc'       => __( 'Cc', 'ajs-contact-form' ),
+			'bcc'      => __( 'Bcc', 'ajs-contact-form' ),
+			'subject'  => __( 'Subject', 'ajs-contact-form' ),
 		);
 		foreach ( $text_fields as $key => $label ) {
 			echo '<tr><th scope="row"><label for="ajsb_cf_mail_' . esc_attr( $key ) . '">' . esc_html( $label ) . '</label></th><td><input type="text" id="ajsb_cf_mail_' . esc_attr( $key ) . '" class="regular-text" name="ajsb_cf[mail][' . esc_attr( $key ) . ']" value="' . esc_attr( $mail[ $key ] ) . '" /></td></tr>';
@@ -530,14 +530,14 @@ final class Ajsb_Contact_Form_Admin {
 			$tag_list[] = '[' . $mail_tag . ']';
 		}
 
-		echo '<tr><th scope="row">' . esc_html__( 'Message body', 'ajsb-contact-form' ) . '</th><td><textarea name="ajsb_cf[mail][body]" class="large-text code" rows="12">' . esc_textarea( $mail['body'] ) . '</textarea>';
-		echo '<p class="description">' . esc_html__( 'Available tags:', 'ajsb-contact-form' ) . ' <code>' . esc_html( implode( ', ', $tag_list ) ) . '</code></p></td></tr>';
+		echo '<tr><th scope="row">' . esc_html__( 'Message body', 'ajs-contact-form' ) . '</th><td><textarea name="ajsb_cf[mail][body]" class="large-text code" rows="12">' . esc_textarea( $mail['body'] ) . '</textarea>';
+		echo '<p class="description">' . esc_html__( 'Available tags:', 'ajs-contact-form' ) . ' <code>' . esc_html( implode( ', ', $tag_list ) ) . '</code></p></td></tr>';
 
-		echo '<tr><th scope="row">' . esc_html__( 'Options', 'ajsb-contact-form' ) . '</th><td>';
+		echo '<tr><th scope="row">' . esc_html__( 'Options', 'ajs-contact-form' ) . '</th><td>';
 		echo '<input type="hidden" name="ajsb_cf[mail][html]" value="0" />';
-		echo '<label><input type="checkbox" name="ajsb_cf[mail][html]" value="1" ' . checked( ajsb_contact_form_bool( $mail['html'] ), true, false ) . ' /> ' . esc_html__( 'Send as HTML', 'ajsb-contact-form' ) . '</label><br />';
+		echo '<label><input type="checkbox" name="ajsb_cf[mail][html]" value="1" ' . checked( ajsb_contact_form_bool( $mail['html'] ), true, false ) . ' /> ' . esc_html__( 'Send as HTML', 'ajs-contact-form' ) . '</label><br />';
 		echo '<input type="hidden" name="ajsb_cf[mail][attachments]" value="0" />';
-		echo '<label><input type="checkbox" name="ajsb_cf[mail][attachments]" value="1" ' . checked( ajsb_contact_form_bool( $mail['attachments'] ), true, false ) . ' /> ' . esc_html__( 'Attach uploaded files', 'ajsb-contact-form' ) . '</label>';
+		echo '<label><input type="checkbox" name="ajsb_cf[mail][attachments]" value="1" ' . checked( ajsb_contact_form_bool( $mail['attachments'] ), true, false ) . ' /> ' . esc_html__( 'Attach uploaded files', 'ajs-contact-form' ) . '</label>';
 		echo '</td></tr></tbody></table>';
 	}
 
@@ -548,7 +548,7 @@ final class Ajsb_Contact_Form_Admin {
 	 * @return void
 	 */
 	private static function panel_messages( $form ) {
-		echo '<p class="description">' . esc_html__( 'Customize validation and status messages shown to visitors.', 'ajsb-contact-form' ) . '</p>';
+		echo '<p class="description">' . esc_html__( 'Customize validation and status messages shown to visitors.', 'ajs-contact-form' ) . '</p>';
 		echo '<table class="form-table"><tbody>';
 		foreach ( $form['messages'] as $key => $value ) {
 			echo '<tr><th scope="row"><label for="ajsb_cf_message_' . esc_attr( $key ) . '">' . esc_html( ajsb_contact_form_humanize( $key ) ) . '</label></th><td>';
@@ -569,19 +569,19 @@ final class Ajsb_Contact_Form_Admin {
 		echo '<table class="form-table"><tbody>';
 
 		$checks = array(
-			'ajax'             => __( 'Submit with AJAX (no page reload)', 'ajsb-contact-form' ),
-			'store_entries'    => __( 'Store submissions in the database', 'ajsb-contact-form' ),
-			'redirect_enabled' => __( 'Redirect after successful submission', 'ajsb-contact-form' ),
+			'ajax'             => __( 'Submit with AJAX (no page reload)', 'ajs-contact-form' ),
+			'store_entries'    => __( 'Store submissions in the database', 'ajs-contact-form' ),
+			'redirect_enabled' => __( 'Redirect after successful submission', 'ajs-contact-form' ),
 		);
 		foreach ( $checks as $key => $label ) {
 			echo '<tr><th scope="row">' . esc_html( ajsb_contact_form_humanize( $key ) ) . '</th><td><input type="hidden" name="ajsb_cf[settings][' . esc_attr( $key ) . ']" value="0" /><label><input type="checkbox" name="ajsb_cf[settings][' . esc_attr( $key ) . ']" value="1" ' . checked( ajsb_contact_form_bool( $settings[ $key ] ), true, false ) . ' /> ' . esc_html( $label ) . '</label></td></tr>';
 		}
 
 		$texts = array(
-			'redirect_url'    => __( 'Redirect URL', 'ajsb-contact-form' ),
-			'success_message' => __( 'Success message (overrides global)', 'ajsb-contact-form' ),
-			'submit_label'    => __( 'Submit button label (overrides tag)', 'ajsb-contact-form' ),
-			'extra_class'     => __( 'Extra CSS class on form wrapper', 'ajsb-contact-form' ),
+			'redirect_url'    => __( 'Redirect URL', 'ajs-contact-form' ),
+			'success_message' => __( 'Success message (overrides global)', 'ajs-contact-form' ),
+			'submit_label'    => __( 'Submit button label (overrides tag)', 'ajs-contact-form' ),
+			'extra_class'     => __( 'Extra CSS class on form wrapper', 'ajs-contact-form' ),
 		);
 		foreach ( $texts as $key => $label ) {
 			echo '<tr><th scope="row"><label for="ajsb_cf_setting_' . esc_attr( $key ) . '">' . esc_html( $label ) . '</label></th><td><input type="text" id="ajsb_cf_setting_' . esc_attr( $key ) . '" class="regular-text" name="ajsb_cf[settings][' . esc_attr( $key ) . ']" value="' . esc_attr( $settings[ $key ] ) . '" /></td></tr>';
@@ -597,8 +597,8 @@ final class Ajsb_Contact_Form_Admin {
 	 * @return void
 	 */
 	private static function panel_conditions( $form ) {
-		echo '<p class="description">' . esc_html__( 'Show, hide or require fields based on the value of another field.', 'ajsb-contact-form' ) . '</p>';
-		echo '<table class="form-table ajsb-cf-repeatable" data-group="conditions"><thead><tr><th>' . esc_html__( 'If field', 'ajsb-contact-form' ) . '</th><th>' . esc_html__( 'Operator', 'ajsb-contact-form' ) . '</th><th>' . esc_html__( 'Value', 'ajsb-contact-form' ) . '</th><th>' . esc_html__( 'Action', 'ajsb-contact-form' ) . '</th><th>' . esc_html__( 'Target fields (comma separated)', 'ajsb-contact-form' ) . '</th><th></th></tr></thead><tbody>';
+		echo '<p class="description">' . esc_html__( 'Show, hide or require fields based on the value of another field.', 'ajs-contact-form' ) . '</p>';
+		echo '<table class="form-table ajsb-cf-repeatable" data-group="conditions"><thead><tr><th>' . esc_html__( 'If field', 'ajs-contact-form' ) . '</th><th>' . esc_html__( 'Operator', 'ajs-contact-form' ) . '</th><th>' . esc_html__( 'Value', 'ajs-contact-form' ) . '</th><th>' . esc_html__( 'Action', 'ajs-contact-form' ) . '</th><th>' . esc_html__( 'Target fields (comma separated)', 'ajs-contact-form' ) . '</th><th></th></tr></thead><tbody>';
 
 		$rules = $form['conditions'];
 		if ( empty( $rules ) ) {
@@ -608,7 +608,7 @@ final class Ajsb_Contact_Form_Admin {
 			self::condition_row( $index, $rule );
 		}
 		echo '</tbody></table>';
-		echo '<button type="button" class="button ajsb-cf-add-row" data-group="conditions">' . esc_html__( 'Add rule', 'ajsb-contact-form' ) . '</button>';
+		echo '<button type="button" class="button ajsb-cf-add-row" data-group="conditions">' . esc_html__( 'Add rule', 'ajs-contact-form' ) . '</button>';
 	}
 
 	/**
@@ -620,18 +620,18 @@ final class Ajsb_Contact_Form_Admin {
 	 */
 	private static function condition_row( $index, $rule ) {
 		$operators = array(
-			'equals'     => __( 'equals', 'ajsb-contact-form' ),
-			'not_equals' => __( 'does not equal', 'ajsb-contact-form' ),
-			'contains'   => __( 'contains', 'ajsb-contact-form' ),
-			'empty'      => __( 'is empty', 'ajsb-contact-form' ),
-			'not_empty'  => __( 'is not empty', 'ajsb-contact-form' ),
-			'greater'    => __( 'greater than', 'ajsb-contact-form' ),
-			'less'       => __( 'less than', 'ajsb-contact-form' ),
+			'equals'     => __( 'equals', 'ajs-contact-form' ),
+			'not_equals' => __( 'does not equal', 'ajs-contact-form' ),
+			'contains'   => __( 'contains', 'ajs-contact-form' ),
+			'empty'      => __( 'is empty', 'ajs-contact-form' ),
+			'not_empty'  => __( 'is not empty', 'ajs-contact-form' ),
+			'greater'    => __( 'greater than', 'ajs-contact-form' ),
+			'less'       => __( 'less than', 'ajs-contact-form' ),
 		);
 		$actions = array(
-			'show'    => __( 'show', 'ajsb-contact-form' ),
-			'hide'    => __( 'hide', 'ajsb-contact-form' ),
-			'require' => __( 'require', 'ajsb-contact-form' ),
+			'show'    => __( 'show', 'ajs-contact-form' ),
+			'hide'    => __( 'hide', 'ajs-contact-form' ),
+			'require' => __( 'require', 'ajs-contact-form' ),
 		);
 
 		echo '<tr class="ajsb-cf-row">';
@@ -648,7 +648,7 @@ final class Ajsb_Contact_Form_Admin {
 		}
 		echo '</select></td>';
 		echo '<td><input type="text" name="ajsb_cf[conditions][' . esc_attr( $index ) . '][targets]" value="' . esc_attr( implode( ',', $rule['targets'] ?? array() ) ) . '" placeholder="field-a, field-b" /></td>';
-		echo '<td><button type="button" class="button-link ajsb-cf-remove-row">' . esc_html__( 'Remove', 'ajsb-contact-form' ) . '</button></td>';
+		echo '<td><button type="button" class="button-link ajsb-cf-remove-row">' . esc_html__( 'Remove', 'ajs-contact-form' ) . '</button></td>';
 		echo '</tr>';
 	}
 
@@ -659,8 +659,8 @@ final class Ajsb_Contact_Form_Admin {
 	 * @return void
 	 */
 	private static function panel_steps( $form ) {
-		echo '<p class="description">' . esc_html__( 'Split a long form into steps. List the field names that belong to each step, separated by commas.', 'ajsb-contact-form' ) . '</p>';
-		echo '<table class="form-table ajsb-cf-repeatable" data-group="steps"><thead><tr><th>' . esc_html__( 'Step title', 'ajsb-contact-form' ) . '</th><th>' . esc_html__( 'Description', 'ajsb-contact-form' ) . '</th><th>' . esc_html__( 'Fields', 'ajsb-contact-form' ) . '</th><th></th></tr></thead><tbody>';
+		echo '<p class="description">' . esc_html__( 'Split a long form into steps. List the field names that belong to each step, separated by commas.', 'ajs-contact-form' ) . '</p>';
+		echo '<table class="form-table ajsb-cf-repeatable" data-group="steps"><thead><tr><th>' . esc_html__( 'Step title', 'ajs-contact-form' ) . '</th><th>' . esc_html__( 'Description', 'ajs-contact-form' ) . '</th><th>' . esc_html__( 'Fields', 'ajs-contact-form' ) . '</th><th></th></tr></thead><tbody>';
 
 		$steps = $form['steps'];
 		if ( empty( $steps ) ) {
@@ -670,7 +670,7 @@ final class Ajsb_Contact_Form_Admin {
 			self::step_row( $index, $step );
 		}
 		echo '</tbody></table>';
-		echo '<button type="button" class="button ajsb-cf-add-row" data-group="steps">' . esc_html__( 'Add step', 'ajsb-contact-form' ) . '</button>';
+		echo '<button type="button" class="button ajsb-cf-add-row" data-group="steps">' . esc_html__( 'Add step', 'ajs-contact-form' ) . '</button>';
 	}
 
 	/**
@@ -685,7 +685,7 @@ final class Ajsb_Contact_Form_Admin {
 		echo '<td><input type="text" name="ajsb_cf[steps][' . esc_attr( $index ) . '][title]" value="' . esc_attr( $step['title'] ?? '' ) . '" placeholder="Step 1" /></td>';
 		echo '<td><input type="text" name="ajsb_cf[steps][' . esc_attr( $index ) . '][description]" value="' . esc_attr( $step['description'] ?? '' ) . '" /></td>';
 		echo '<td><input type="text" name="ajsb_cf[steps][' . esc_attr( $index ) . '][fields]" value="' . esc_attr( implode( ',', $step['fields'] ?? array() ) ) . '" placeholder="your-name, your-email" /></td>';
-		echo '<td><button type="button" class="button-link ajsb-cf-remove-row">' . esc_html__( 'Remove', 'ajsb-contact-form' ) . '</button></td>';
+		echo '<td><button type="button" class="button-link ajsb-cf-remove-row">' . esc_html__( 'Remove', 'ajs-contact-form' ) . '</button></td>';
 		echo '</tr>';
 	}
 
@@ -699,17 +699,17 @@ final class Ajsb_Contact_Form_Admin {
 		$spam = $form['spam'];
 		echo '<table class="form-table"><tbody>';
 		foreach ( array(
-			'honeypot'  => __( 'Honeypot field', 'ajsb-contact-form' ),
-			'time_trap' => __( 'Time trap', 'ajsb-contact-form' ),
-			'recaptcha' => __( 'Require reCAPTCHA on this form (configure keys in Settings)', 'ajsb-contact-form' ),
+			'honeypot'  => __( 'Honeypot field', 'ajs-contact-form' ),
+			'time_trap' => __( 'Time trap', 'ajs-contact-form' ),
+			'recaptcha' => __( 'Require reCAPTCHA on this form (configure keys in Settings)', 'ajs-contact-form' ),
 		) as $key => $label ) {
 			echo '<tr><th scope="row">' . esc_html( ajsb_contact_form_humanize( $key ) ) . '</th><td><input type="hidden" name="ajsb_cf[spam][' . esc_attr( $key ) . ']" value="0" /><label><input type="checkbox" name="ajsb_cf[spam][' . esc_attr( $key ) . ']" value="1" ' . checked( ajsb_contact_form_bool( $spam[ $key ] ), true, false ) . ' /> ' . esc_html( $label ) . '</label></td></tr>';
 		}
 		echo '</tbody></table>';
 
-		echo '<h2>' . esc_html__( 'Webhooks', 'ajsb-contact-form' ) . '</h2>';
-		echo '<p class="description">' . esc_html__( 'POST submission data as JSON to each URL. A signing secret is sent in the X-AJSB-CF-Signature header.', 'ajsb-contact-form' ) . '</p>';
-		echo '<table class="form-table ajsb-cf-repeatable" data-group="webhooks"><thead><tr><th>' . esc_html__( 'URL', 'ajsb-contact-form' ) . '</th><th>' . esc_html__( 'Secret', 'ajsb-contact-form' ) . '</th><th>' . esc_html__( 'Event', 'ajsb-contact-form' ) . '</th><th></th></tr></thead><tbody>';
+		echo '<h2>' . esc_html__( 'Webhooks', 'ajs-contact-form' ) . '</h2>';
+		echo '<p class="description">' . esc_html__( 'POST submission data as JSON to each URL. A signing secret is sent in the X-AJSB-CF-Signature header.', 'ajs-contact-form' ) . '</p>';
+		echo '<table class="form-table ajsb-cf-repeatable" data-group="webhooks"><thead><tr><th>' . esc_html__( 'URL', 'ajs-contact-form' ) . '</th><th>' . esc_html__( 'Secret', 'ajs-contact-form' ) . '</th><th>' . esc_html__( 'Event', 'ajs-contact-form' ) . '</th><th></th></tr></thead><tbody>';
 
 		$webhooks = $form['webhooks'];
 		if ( empty( $webhooks ) ) {
@@ -719,7 +719,7 @@ final class Ajsb_Contact_Form_Admin {
 			self::webhook_row( $index, $hook );
 		}
 		echo '</tbody></table>';
-		echo '<button type="button" class="button ajsb-cf-add-row" data-group="webhooks">' . esc_html__( 'Add webhook', 'ajsb-contact-form' ) . '</button>';
+		echo '<button type="button" class="button ajsb-cf-add-row" data-group="webhooks">' . esc_html__( 'Add webhook', 'ajs-contact-form' ) . '</button>';
 	}
 
 	/**
@@ -733,8 +733,8 @@ final class Ajsb_Contact_Form_Admin {
 		echo '<tr class="ajsb-cf-row">';
 		echo '<td><input type="url" class="regular-text" name="ajsb_cf[webhooks][' . esc_attr( $index ) . '][url]" value="' . esc_attr( $hook['url'] ?? '' ) . '" placeholder="https://example.com/webhook" /></td>';
 		echo '<td><input type="text" name="ajsb_cf[webhooks][' . esc_attr( $index ) . '][secret]" value="' . esc_attr( $hook['secret'] ?? '' ) . '" /></td>';
-		echo '<td><select name="ajsb_cf[webhooks][' . esc_attr( $index ) . '][event]"><option value="success" ' . selected( $hook['event'] ?? 'success', 'success', false ) . '>' . esc_html__( 'Successful submission', 'ajsb-contact-form' ) . '</option><option value="validation_failed" ' . selected( $hook['event'] ?? '', 'validation_failed', false ) . '>' . esc_html__( 'Validation failed', 'ajsb-contact-form' ) . '</option></select></td>';
-		echo '<td><button type="button" class="button-link ajsb-cf-remove-row">' . esc_html__( 'Remove', 'ajsb-contact-form' ) . '</button></td>';
+		echo '<td><select name="ajsb_cf[webhooks][' . esc_attr( $index ) . '][event]"><option value="success" ' . selected( $hook['event'] ?? 'success', 'success', false ) . '>' . esc_html__( 'Successful submission', 'ajs-contact-form' ) . '</option><option value="validation_failed" ' . selected( $hook['event'] ?? '', 'validation_failed', false ) . '>' . esc_html__( 'Validation failed', 'ajs-contact-form' ) . '</option></select></td>';
+		echo '<td><button type="button" class="button-link ajsb-cf-remove-row">' . esc_html__( 'Remove', 'ajs-contact-form' ) . '</button></td>';
 		echo '</tr>';
 	}
 
@@ -770,19 +770,19 @@ final class Ajsb_Contact_Form_Admin {
 		);
 
 		echo '<div class="wrap ajsb-cf-wrap">';
-		echo '<h1 class="wp-heading-inline">' . esc_html__( 'Form Entries', 'ajsb-contact-form' ) . '</h1>';
-		echo '<a href="' . esc_url( $export_url ) . '" class="page-title-action">' . esc_html__( 'Export CSV', 'ajsb-contact-form' ) . '</a>';
+		echo '<h1 class="wp-heading-inline">' . esc_html__( 'Form Entries', 'ajs-contact-form' ) . '</h1>';
+		echo '<a href="' . esc_url( $export_url ) . '" class="page-title-action">' . esc_html__( 'Export CSV', 'ajs-contact-form' ) . '</a>';
 
 		echo '<form method="get" action="' . esc_url( admin_url( 'admin.php' ) ) . '" class="ajsb-cf-filters">';
 		echo '<input type="hidden" name="page" value="ajsb-contact-form-entries" />';
-		echo '<select name="form_id"><option value="0">' . esc_html__( 'All forms', 'ajsb-contact-form' ) . '</option>';
+		echo '<select name="form_id"><option value="0">' . esc_html__( 'All forms', 'ajs-contact-form' ) . '</option>';
 		foreach ( Ajsb_Contact_Form_Forms::all() as $form ) {
 			echo '<option value="' . absint( $form['id'] ) . '" ' . selected( $form_id, $form['id'], false ) . '>' . esc_html( $form['title'] ) . '</option>';
 		}
 		echo '</select>';
-		echo '<label><input type="checkbox" name="unread" value="1" ' . checked( (bool) $unread, true, false ) . ' /> ' . esc_html__( 'Unread only', 'ajsb-contact-form' ) . '</label>';
-		echo '<input type="search" name="s" value="' . esc_attr( $search ) . '" placeholder="' . esc_attr__( 'Search entries', 'ajsb-contact-form' ) . '" />';
-		submit_button( __( 'Filter', 'ajsb-contact-form' ), 'secondary', '', false );
+		echo '<label><input type="checkbox" name="unread" value="1" ' . checked( (bool) $unread, true, false ) . ' /> ' . esc_html__( 'Unread only', 'ajs-contact-form' ) . '</label>';
+		echo '<input type="search" name="s" value="' . esc_attr( $search ) . '" placeholder="' . esc_attr__( 'Search entries', 'ajs-contact-form' ) . '" />';
+		submit_button( __( 'Filter', 'ajs-contact-form' ), 'secondary', '', false );
 		echo '</form>';
 
 		echo '<form method="post">';
@@ -800,7 +800,7 @@ final class Ajsb_Contact_Form_Admin {
 	public static function entry_page() {
 		$entry = Ajsb_Contact_Form_Entries::get( absint( $_GET['entry'] ?? 0 ) ); // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- display only.
 		if ( ! $entry ) {
-			wp_die( esc_html__( 'Entry not found.', 'ajsb-contact-form' ) );
+			wp_die( esc_html__( 'Entry not found.', 'ajs-contact-form' ) );
 		}
 
 		if ( 'unread' === $entry['status'] ) {
@@ -808,23 +808,23 @@ final class Ajsb_Contact_Form_Admin {
 		}
 
 		echo '<div class="wrap ajsb-cf-wrap">';
-		echo '<h1>' . esc_html( sprintf( /* translators: %d: entry id. */ __( 'Entry #%d', 'ajsb-contact-form' ), $entry['id'] ) ) . '</h1>';
-		echo '<p><a href="' . esc_url( admin_url( 'admin.php?page=ajsb-contact-form-entries' ) ) . '">&larr; ' . esc_html__( 'Back to entries', 'ajsb-contact-form' ) . '</a></p>';
+		echo '<h1>' . esc_html( sprintf( /* translators: %d: entry id. */ __( 'Entry #%d', 'ajs-contact-form' ), $entry['id'] ) ) . '</h1>';
+		echo '<p><a href="' . esc_url( admin_url( 'admin.php?page=ajsb-contact-form-entries' ) ) . '">&larr; ' . esc_html__( 'Back to entries', 'ajs-contact-form' ) . '</a></p>';
 
 		echo '<table class="form-table ajsb-cf-entry-table"><tbody>';
-		echo '<tr><th>' . esc_html__( 'Form', 'ajsb-contact-form' ) . '</th><td>' . esc_html( $entry['form_title'] ) . '</td></tr>';
-		echo '<tr><th>' . esc_html__( 'Date', 'ajsb-contact-form' ) . '</th><td>' . esc_html( $entry['date'] ) . '</td></tr>';
+		echo '<tr><th>' . esc_html__( 'Form', 'ajs-contact-form' ) . '</th><td>' . esc_html( $entry['form_title'] ) . '</td></tr>';
+		echo '<tr><th>' . esc_html__( 'Date', 'ajs-contact-form' ) . '</th><td>' . esc_html( $entry['date'] ) . '</td></tr>';
 		foreach ( $entry['fields'] as $name => $value ) {
 			echo '<tr><th>' . esc_html( ajsb_contact_form_humanize( $name ) ) . '</th><td>' . esc_html( is_array( $value ) ? implode( ', ', $value ) : $value ) . '</td></tr>';
 		}
 		foreach ( $entry['files'] as $files ) {
 			foreach ( (array) $files as $file ) {
-				echo '<tr><th>' . esc_html__( 'File', 'ajsb-contact-form' ) . '</th><td><a href="' . esc_url( $file['url'] ?? '' ) . '" target="_blank" rel="noopener noreferrer">' . esc_html( $file['name'] ?? '' ) . '</a></td></tr>';
+				echo '<tr><th>' . esc_html__( 'File', 'ajs-contact-form' ) . '</th><td><a href="' . esc_url( $file['url'] ?? '' ) . '" target="_blank" rel="noopener noreferrer">' . esc_html( $file['name'] ?? '' ) . '</a></td></tr>';
 			}
 		}
 		$meta = $entry['meta'];
-		echo '<tr><th>' . esc_html__( 'IP address', 'ajsb-contact-form' ) . '</th><td>' . esc_html( ajsb_contact_form_get( $meta, 'ip', '—' ) ) . '</td></tr>';
-		echo '<tr><th>' . esc_html__( 'Referrer', 'ajsb-contact-form' ) . '</th><td>' . esc_html( ajsb_contact_form_get( $meta, 'referrer', '—' ) ) . '</td></tr>';
+		echo '<tr><th>' . esc_html__( 'IP address', 'ajs-contact-form' ) . '</th><td>' . esc_html( ajsb_contact_form_get( $meta, 'ip', '—' ) ) . '</td></tr>';
+		echo '<tr><th>' . esc_html__( 'Referrer', 'ajs-contact-form' ) . '</th><td>' . esc_html( ajsb_contact_form_get( $meta, 'referrer', '—' ) ) . '</td></tr>';
 		echo '</tbody></table></div>';
 	}
 
@@ -835,7 +835,7 @@ final class Ajsb_Contact_Form_Admin {
 	 */
 	public static function settings_page() {
 		echo '<div class="wrap ajsb-cf-wrap">';
-		echo '<h1>' . esc_html__( 'AJS Contact Form Settings', 'ajsb-contact-form' ) . '</h1>';
+		echo '<h1>' . esc_html__( 'AJS Contact Form Settings', 'ajs-contact-form' ) . '</h1>';
 		echo '<form method="post" action="options.php">';
 		settings_fields( Ajsb_Contact_Form_Settings::GROUP );
 		do_settings_sections( Ajsb_Contact_Form_Settings::PAGE );

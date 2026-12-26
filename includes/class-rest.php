@@ -86,7 +86,7 @@ final class Ajsb_Contact_Form_REST {
 	public static function get_form( $request ) {
 		$form = Ajsb_Contact_Form_Forms::get( $request->get_param( 'id' ) );
 		if ( ! $form ) {
-			return new WP_Error( 'ajsb_cf_not_found', __( 'Form not found.', 'ajsb-contact-form' ), array( 'status' => 404 ) );
+			return new WP_Error( 'ajsb_cf_not_found', __( 'Form not found.', 'ajs-contact-form' ), array( 'status' => 404 ) );
 		}
 
 		$fields = Ajsb_Contact_Form_Fields::fields( $form );

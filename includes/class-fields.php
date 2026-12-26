@@ -296,7 +296,7 @@ final class Ajsb_Contact_Form_Fields {
 		}
 
 		if ( 'submit' === $type ) {
-			$label = ! empty( $field['options'] ) ? implode( ' ', $field['options'] ) : ajsb_contact_form_get( $form, array( 'settings', 'submit_label' ), __( 'Send', 'ajsb-contact-form' ) );
+			$label = ! empty( $field['options'] ) ? implode( ' ', $field['options'] ) : ajsb_contact_form_get( $form, array( 'settings', 'submit_label' ), __( 'Send', 'ajs-contact-form' ) );
 			$label = ajsb_contact_form_get( $form, array( 'settings', 'submit_label' ), $label );
 			return '<div class="ajsb-cf-row ajsb-cf-row--submit"><button type="submit" class="ajsb-cf-submit ' . esc_attr( $field['attrs']['class'] ?? '' ) . '">' . esc_html( $label ) . '</button></div>';
 		}
@@ -327,7 +327,7 @@ final class Ajsb_Contact_Form_Fields {
 				}
 				$control = '<select ' . self::attributes( $select_attrs ) . '>';
 				if ( ! $multiple ) {
-					$control .= '<option value="">' . esc_html__( '— Select —', 'ajsb-contact-form' ) . '</option>';
+					$control .= '<option value="">' . esc_html__( '— Select —', 'ajs-contact-form' ) . '</option>';
 				}
 				foreach ( $field['options'] as $option ) {
 					list( $value, $label ) = self::split_option( $option );
@@ -344,7 +344,7 @@ final class Ajsb_Contact_Form_Fields {
 				$control    = '<div class="ajsb-cf-options">';
 				$options    = $field['options'];
 				if ( 'acceptance' === $type && empty( $options ) ) {
-					$options = array( ajsb_contact_form_get( $form, array( 'messages', 'accepted' ), __( 'I accept the terms and conditions', 'ajsb-contact-form' ) ) . '|1' );
+					$options = array( ajsb_contact_form_get( $form, array( 'messages', 'accepted' ), __( 'I accept the terms and conditions', 'ajs-contact-form' ) ) . '|1' );
 				}
 				foreach ( $options as $index => $option ) {
 					list( $value, $label ) = self::split_option( $option, $input_type );
@@ -459,12 +459,12 @@ final class Ajsb_Contact_Form_Fields {
 		$messages = wp_parse_args(
 			$messages,
 			array(
-				'required'       => __( 'Please fill out this field.', 'ajsb-contact-form' ),
-				'invalid_email'  => __( 'Please enter a valid email address.', 'ajsb-contact-form' ),
-				'invalid_url'    => __( 'Please enter a valid URL.', 'ajsb-contact-form' ),
-				'invalid_number' => __( 'Please enter a valid number.', 'ajsb-contact-form' ),
-				'too_short'      => __( 'This value is too short.', 'ajsb-contact-form' ),
-				'accepted'       => __( 'Please accept this term.', 'ajsb-contact-form' ),
+				'required'       => __( 'Please fill out this field.', 'ajs-contact-form' ),
+				'invalid_email'  => __( 'Please enter a valid email address.', 'ajs-contact-form' ),
+				'invalid_url'    => __( 'Please enter a valid URL.', 'ajs-contact-form' ),
+				'invalid_number' => __( 'Please enter a valid number.', 'ajs-contact-form' ),
+				'too_short'      => __( 'This value is too short.', 'ajs-contact-form' ),
+				'accepted'       => __( 'Please accept this term.', 'ajs-contact-form' ),
 			)
 		);
 
@@ -490,13 +490,13 @@ final class Ajsb_Contact_Form_Fields {
 			} elseif ( in_array( $type, array( 'number', 'range' ), true ) && ! is_numeric( $value ) ) {
 				$errors[ $name ] = $messages['invalid_number'];
 			} elseif ( in_array( $type, array( 'number', 'range' ), true ) && isset( $field['attrs']['min'] ) && (float) $value < (float) $field['attrs']['min'] ) {
-				$errors[ $name ] = sprintf( /* translators: %s: minimum value. */ __( 'Please enter a value of at least %s.', 'ajsb-contact-form' ), $field['attrs']['min'] );
+				$errors[ $name ] = sprintf( /* translators: %s: minimum value. */ __( 'Please enter a value of at least %s.', 'ajs-contact-form' ), $field['attrs']['min'] );
 			} elseif ( in_array( $type, array( 'number', 'range' ), true ) && isset( $field['attrs']['max'] ) && (float) $value > (float) $field['attrs']['max'] ) {
-				$errors[ $name ] = sprintf( /* translators: %s: maximum value. */ __( 'Please enter a value no greater than %s.', 'ajsb-contact-form' ), $field['attrs']['max'] );
+				$errors[ $name ] = sprintf( /* translators: %s: maximum value. */ __( 'Please enter a value no greater than %s.', 'ajs-contact-form' ), $field['attrs']['max'] );
 			} elseif ( isset( $field['attrs']['minlength'] ) && is_string( $value ) && strlen( $value ) < absint( $field['attrs']['minlength'] ) ) {
 				$errors[ $name ] = $messages['too_short'];
 			} elseif ( isset( $field['attrs']['pattern'] ) && is_string( $value ) && ! self::pattern_matches( $field['attrs']['pattern'], $value ) ) {
-				$errors[ $name ] = __( 'This value has an invalid format.', 'ajsb-contact-form' );
+				$errors[ $name ] = __( 'This value has an invalid format.', 'ajs-contact-form' );
 			}
 		}
 
@@ -527,20 +527,20 @@ final class Ajsb_Contact_Form_Fields {
 		return apply_filters(
 			'ajsb_contact_form_field_definitions',
 			array(
-				'text'       => array( 'label' => __( 'Text', 'ajsb-contact-form' ), 'tag' => '[text* your-name label "Your name"]', 'icon' => 'dashicons-edit' ),
-				'email'      => array( 'label' => __( 'Email', 'ajsb-contact-form' ), 'tag' => '[email* your-email label "Email"]', 'icon' => 'dashicons-email' ),
-				'url'        => array( 'label' => __( 'URL', 'ajsb-contact-form' ), 'tag' => '[url your-website label "Website"]', 'icon' => 'dashicons-admin-links' ),
-				'tel'        => array( 'label' => __( 'Telephone', 'ajsb-contact-form' ), 'tag' => '[tel your-phone label "Phone"]', 'icon' => 'dashicons-phone' ),
-				'textarea'   => array( 'label' => __( 'Text area', 'ajsb-contact-form' ), 'tag' => '[textarea* your-message label "Message"]', 'icon' => 'dashicons-text' ),
-				'number'     => array( 'label' => __( 'Number', 'ajsb-contact-form' ), 'tag' => '[number your-number label "Number" min:0 max:100]', 'icon' => 'dashicons-sort' ),
-				'date'       => array( 'label' => __( 'Date', 'ajsb-contact-form' ), 'tag' => '[date your-date label "Date"]', 'icon' => 'dashicons-calendar-alt' ),
-				'select'     => array( 'label' => __( 'Drop-down', 'ajsb-contact-form' ), 'tag' => '[select your-choice label "Choose" "Option 1" "Option 2"]', 'icon' => 'dashicons-list-view' ),
-				'radio'      => array( 'label' => __( 'Radio buttons', 'ajsb-contact-form' ), 'tag' => '[radio your-choice label "Choose" "Option 1" "Option 2"]', 'icon' => 'dashicons-yes' ),
-				'checkbox'   => array( 'label' => __( 'Checkboxes', 'ajsb-contact-form' ), 'tag' => '[checkbox your-options label "Options" "Option 1" "Option 2"]', 'icon' => 'dashicons-forms' ),
-				'acceptance' => array( 'label' => __( 'Acceptance', 'ajsb-contact-form' ), 'tag' => '[acceptance acceptance-1 "I accept the terms"]', 'icon' => 'dashicons-minus' ),
-				'file'       => array( 'label' => __( 'File upload', 'ajsb-contact-form' ), 'tag' => '[file attachments label "Attachments" limit:3 filetypes:jpg|png|pdf]', 'icon' => 'dashicons-upload' ),
-				'hidden'     => array( 'label' => __( 'Hidden', 'ajsb-contact-form' ), 'tag' => '[hidden source "web"]', 'icon' => 'dashicons-hidden' ),
-				'submit'     => array( 'label' => __( 'Submit button', 'ajsb-contact-form' ), 'tag' => '[submit "Send message"]', 'icon' => 'dashicons-share-alt2' ),
+				'text'       => array( 'label' => __( 'Text', 'ajs-contact-form' ), 'tag' => '[text* your-name label "Your name"]', 'icon' => 'dashicons-edit' ),
+				'email'      => array( 'label' => __( 'Email', 'ajs-contact-form' ), 'tag' => '[email* your-email label "Email"]', 'icon' => 'dashicons-email' ),
+				'url'        => array( 'label' => __( 'URL', 'ajs-contact-form' ), 'tag' => '[url your-website label "Website"]', 'icon' => 'dashicons-admin-links' ),
+				'tel'        => array( 'label' => __( 'Telephone', 'ajs-contact-form' ), 'tag' => '[tel your-phone label "Phone"]', 'icon' => 'dashicons-phone' ),
+				'textarea'   => array( 'label' => __( 'Text area', 'ajs-contact-form' ), 'tag' => '[textarea* your-message label "Message"]', 'icon' => 'dashicons-text' ),
+				'number'     => array( 'label' => __( 'Number', 'ajs-contact-form' ), 'tag' => '[number your-number label "Number" min:0 max:100]', 'icon' => 'dashicons-sort' ),
+				'date'       => array( 'label' => __( 'Date', 'ajs-contact-form' ), 'tag' => '[date your-date label "Date"]', 'icon' => 'dashicons-calendar-alt' ),
+				'select'     => array( 'label' => __( 'Drop-down', 'ajs-contact-form' ), 'tag' => '[select your-choice label "Choose" "Option 1" "Option 2"]', 'icon' => 'dashicons-list-view' ),
+				'radio'      => array( 'label' => __( 'Radio buttons', 'ajs-contact-form' ), 'tag' => '[radio your-choice label "Choose" "Option 1" "Option 2"]', 'icon' => 'dashicons-yes' ),
+				'checkbox'   => array( 'label' => __( 'Checkboxes', 'ajs-contact-form' ), 'tag' => '[checkbox your-options label "Options" "Option 1" "Option 2"]', 'icon' => 'dashicons-forms' ),
+				'acceptance' => array( 'label' => __( 'Acceptance', 'ajs-contact-form' ), 'tag' => '[acceptance acceptance-1 "I accept the terms"]', 'icon' => 'dashicons-minus' ),
+				'file'       => array( 'label' => __( 'File upload', 'ajs-contact-form' ), 'tag' => '[file attachments label "Attachments" limit:3 filetypes:jpg|png|pdf]', 'icon' => 'dashicons-upload' ),
+				'hidden'     => array( 'label' => __( 'Hidden', 'ajs-contact-form' ), 'tag' => '[hidden source "web"]', 'icon' => 'dashicons-hidden' ),
+				'submit'     => array( 'label' => __( 'Submit button', 'ajs-contact-form' ), 'tag' => '[submit "Send message"]', 'icon' => 'dashicons-share-alt2' ),
 			)
 		);
 	}

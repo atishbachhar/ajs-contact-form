@@ -50,8 +50,8 @@ final class Ajsb_Contact_Form_Settings {
 			'webhook_secret'     => '',
 			'disable_css'        => 0,
 			'disable_js'         => 0,
-			'success_message'    => __( 'Thank you! Your message has been sent successfully.', 'ajsb-contact-form' ),
-			'error_message'      => __( 'Sorry, your message could not be sent. Please try again.', 'ajsb-contact-form' ),
+			'success_message'    => __( 'Thank you! Your message has been sent successfully.', 'ajs-contact-form' ),
+			'error_message'      => __( 'Sorry, your message could not be sent. Please try again.', 'ajs-contact-form' ),
 		);
 	}
 
@@ -63,14 +63,14 @@ final class Ajsb_Contact_Form_Settings {
 	public static function default_templates() {
 		return array(
 			'default' => array(
-				'name'    => __( 'Default notification', 'ajsb-contact-form' ),
-				'subject' => __( 'New message from [your-name]', 'ajsb-contact-form' ),
-				'body'    => __( "New submission from [your-name] ([your-email]) on [site-name].\n\n[all-fields]\n\nSubmitted: [submission-date]\nIP: [ip-address]", 'ajsb-contact-form' ),
+				'name'    => __( 'Default notification', 'ajs-contact-form' ),
+				'subject' => __( 'New message from [your-name]', 'ajs-contact-form' ),
+				'body'    => __( "New submission from [your-name] ([your-email]) on [site-name].\n\n[all-fields]\n\nSubmitted: [submission-date]\nIP: [ip-address]", 'ajs-contact-form' ),
 			),
 			'simple'  => array(
-				'name'    => __( 'Simple notification', 'ajsb-contact-form' ),
-				'subject' => __( '[site-name]: new form submission', 'ajsb-contact-form' ),
-				'body'    => __( "[all-fields]", 'ajsb-contact-form' ),
+				'name'    => __( 'Simple notification', 'ajs-contact-form' ),
+				'subject' => __( '[site-name]: new form submission', 'ajs-contact-form' ),
+				'body'    => __( "[all-fields]", 'ajs-contact-form' ),
 			),
 		);
 	}
@@ -121,18 +121,18 @@ final class Ajsb_Contact_Form_Settings {
 
 		add_settings_section(
 			'ajsb_cf_section_mail',
-			__( 'Mail & templates', 'ajsb-contact-form' ),
+			__( 'Mail & templates', 'ajs-contact-form' ),
 			static function () {
-				echo '<p class="description">' . esc_html__( 'Default sender details and reusable email templates for your forms.', 'ajsb-contact-form' ) . '</p>';
+				echo '<p class="description">' . esc_html__( 'Default sender details and reusable email templates for your forms.', 'ajs-contact-form' ) . '</p>';
 			},
 			self::PAGE
 		);
 
 		$mail_fields = array(
-			'sender_name'  => __( 'Default sender name', 'ajsb-contact-form' ),
-			'sender_email' => __( 'Default sender email', 'ajsb-contact-form' ),
-			'mail_html'    => __( 'Send HTML email by default', 'ajsb-contact-form' ),
-			'mail_templates' => __( 'Email templates', 'ajsb-contact-form' ),
+			'sender_name'  => __( 'Default sender name', 'ajs-contact-form' ),
+			'sender_email' => __( 'Default sender email', 'ajs-contact-form' ),
+			'mail_html'    => __( 'Send HTML email by default', 'ajs-contact-form' ),
+			'mail_templates' => __( 'Email templates', 'ajs-contact-form' ),
 		);
 		foreach ( $mail_fields as $key => $label ) {
 			add_settings_field( $key, $label, array( __CLASS__, 'render_field' ), self::PAGE, 'ajsb_cf_section_mail', array( 'key' => $key ) );
@@ -140,19 +140,19 @@ final class Ajsb_Contact_Form_Settings {
 
 		add_settings_section(
 			'ajsb_cf_section_entries',
-			__( 'Submissions & uploads', 'ajsb-contact-form' ),
+			__( 'Submissions & uploads', 'ajs-contact-form' ),
 			static function () {
-				echo '<p class="description">' . esc_html__( 'Control how submissions and uploaded files are stored.', 'ajsb-contact-form' ) . '</p>';
+				echo '<p class="description">' . esc_html__( 'Control how submissions and uploaded files are stored.', 'ajs-contact-form' ) . '</p>';
 			},
 			self::PAGE
 		);
 
 		$entry_fields = array(
-			'store_entries'      => __( 'Store submissions in the database', 'ajsb-contact-form' ),
-			'retention_days'     => __( 'Keep submissions for (days)', 'ajsb-contact-form' ),
-			'max_upload_size'    => __( 'Maximum upload size (MB)', 'ajsb-contact-form' ),
-			'allowed_file_types' => __( 'Allowed file extensions', 'ajsb-contact-form' ),
-			'extra_mimes'        => __( 'Extra MIME types', 'ajsb-contact-form' ),
+			'store_entries'      => __( 'Store submissions in the database', 'ajs-contact-form' ),
+			'retention_days'     => __( 'Keep submissions for (days)', 'ajs-contact-form' ),
+			'max_upload_size'    => __( 'Maximum upload size (MB)', 'ajs-contact-form' ),
+			'allowed_file_types' => __( 'Allowed file extensions', 'ajs-contact-form' ),
+			'extra_mimes'        => __( 'Extra MIME types', 'ajs-contact-form' ),
 		);
 		foreach ( $entry_fields as $key => $label ) {
 			add_settings_field( $key, $label, array( __CLASS__, 'render_field' ), self::PAGE, 'ajsb_cf_section_entries', array( 'key' => $key ) );
@@ -160,23 +160,23 @@ final class Ajsb_Contact_Form_Settings {
 
 		add_settings_section(
 			'ajsb_cf_section_spam',
-			__( 'Spam protection', 'ajsb-contact-form' ),
+			__( 'Spam protection', 'ajs-contact-form' ),
 			static function () {
-				echo '<p class="description">' . esc_html__( 'Honeypot, time trap and rate limiting are always active as a baseline.', 'ajsb-contact-form' ) . '</p>';
+				echo '<p class="description">' . esc_html__( 'Honeypot, time trap and rate limiting are always active as a baseline.', 'ajs-contact-form' ) . '</p>';
 			},
 			self::PAGE
 		);
 
 		$spam_fields = array(
-			'spam_min_seconds'   => __( 'Minimum seconds before submit', 'ajsb-contact-form' ),
-			'rate_limit_enabled' => __( 'Enable rate limiting', 'ajsb-contact-form' ),
-			'rate_limit_count'   => __( 'Max submissions per window', 'ajsb-contact-form' ),
-			'rate_limit_window'  => __( 'Rate limit window (seconds)', 'ajsb-contact-form' ),
-			'recaptcha_enabled'  => __( 'Enable Google reCAPTCHA', 'ajsb-contact-form' ),
-			'recaptcha_type'     => __( 'reCAPTCHA version', 'ajsb-contact-form' ),
-			'recaptcha_site_key' => __( 'reCAPTCHA site key', 'ajsb-contact-form' ),
-			'recaptcha_secret'   => __( 'reCAPTCHA secret key', 'ajsb-contact-form' ),
-			'recaptcha_threshold'=> __( 'reCAPTCHA v3 minimum score', 'ajsb-contact-form' ),
+			'spam_min_seconds'   => __( 'Minimum seconds before submit', 'ajs-contact-form' ),
+			'rate_limit_enabled' => __( 'Enable rate limiting', 'ajs-contact-form' ),
+			'rate_limit_count'   => __( 'Max submissions per window', 'ajs-contact-form' ),
+			'rate_limit_window'  => __( 'Rate limit window (seconds)', 'ajs-contact-form' ),
+			'recaptcha_enabled'  => __( 'Enable Google reCAPTCHA', 'ajs-contact-form' ),
+			'recaptcha_type'     => __( 'reCAPTCHA version', 'ajs-contact-form' ),
+			'recaptcha_site_key' => __( 'reCAPTCHA site key', 'ajs-contact-form' ),
+			'recaptcha_secret'   => __( 'reCAPTCHA secret key', 'ajs-contact-form' ),
+			'recaptcha_threshold'=> __( 'reCAPTCHA v3 minimum score', 'ajs-contact-form' ),
 		);
 		foreach ( $spam_fields as $key => $label ) {
 			add_settings_field( $key, $label, array( __CLASS__, 'render_field' ), self::PAGE, 'ajsb_cf_section_spam', array( 'key' => $key ) );
@@ -184,20 +184,20 @@ final class Ajsb_Contact_Form_Settings {
 
 		add_settings_section(
 			'ajsb_cf_section_advanced',
-			__( 'Advanced', 'ajsb-contact-form' ),
+			__( 'Advanced', 'ajs-contact-form' ),
 			static function () {
-				echo '<p class="description">' . esc_html__( 'Integrations, assets and front-end messages.', 'ajsb-contact-form' ) . '</p>';
+				echo '<p class="description">' . esc_html__( 'Integrations, assets and front-end messages.', 'ajs-contact-form' ) . '</p>';
 			},
 			self::PAGE
 		);
 
 		$advanced_fields = array(
-			'webhook_url'     => __( 'Default webhook URL', 'ajsb-contact-form' ),
-			'webhook_secret'  => __( 'Webhook signing secret', 'ajsb-contact-form' ),
-			'success_message' => __( 'Success message', 'ajsb-contact-form' ),
-			'error_message'   => __( 'Generic error message', 'ajsb-contact-form' ),
-			'disable_css'     => __( 'Disable plugin front-end CSS', 'ajsb-contact-form' ),
-			'disable_js'      => __( 'Disable plugin front-end JS', 'ajsb-contact-form' ),
+			'webhook_url'     => __( 'Default webhook URL', 'ajs-contact-form' ),
+			'webhook_secret'  => __( 'Webhook signing secret', 'ajs-contact-form' ),
+			'success_message' => __( 'Success message', 'ajs-contact-form' ),
+			'error_message'   => __( 'Generic error message', 'ajs-contact-form' ),
+			'disable_css'     => __( 'Disable plugin front-end CSS', 'ajs-contact-form' ),
+			'disable_js'      => __( 'Disable plugin front-end JS', 'ajs-contact-form' ),
 		);
 		foreach ( $advanced_fields as $key => $label ) {
 			add_settings_field( $key, $label, array( __CLASS__, 'render_field' ), self::PAGE, 'ajsb_cf_section_advanced', array( 'key' => $key ) );
@@ -218,12 +218,12 @@ final class Ajsb_Contact_Form_Settings {
 
 		if ( 'mail_templates' === $key ) {
 			echo '<textarea class="large-text code" rows="8" name="' . esc_attr( $name ) . '">' . esc_textarea( wp_json_encode( $value, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE ) ) . '</textarea>';
-			echo '<p class="description">' . esc_html__( 'JSON object: template key => { name, subject, body }. Use [field-name] and [all-fields] placeholders.', 'ajsb-contact-form' ) . '</p>';
+			echo '<p class="description">' . esc_html__( 'JSON object: template key => { name, subject, body }. Use [field-name] and [all-fields] placeholders.', 'ajs-contact-form' ) . '</p>';
 			return;
 		}
 
 		if ( in_array( $key, array( 'mail_html', 'store_entries', 'rate_limit_enabled', 'recaptcha_enabled', 'disable_css', 'disable_js' ), true ) ) {
-			echo '<label><input type="checkbox" name="' . esc_attr( $name ) . '" value="1" ' . checked( ajsb_contact_form_bool( $value ), true, false ) . ' /> ' . esc_html__( 'Enabled', 'ajsb-contact-form' ) . '</label>';
+			echo '<label><input type="checkbox" name="' . esc_attr( $name ) . '" value="1" ' . checked( ajsb_contact_form_bool( $value ), true, false ) . ' /> ' . esc_html__( 'Enabled', 'ajs-contact-form' ) . '</label>';
 			return;
 		}
 

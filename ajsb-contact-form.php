@@ -6,10 +6,11 @@
  * Requires at least: 6.4
  * Requires PHP:      7.4
  * Author:            Shuddha Enterprise
- * Author URI:        https://indotechsol.com/
+ * Plugin URI:		  https://github.com/atishbachhar/ajs-contact-form
+ * Author URI:        https://atish.co.in/
  * License:           GPL-2.0-or-later
  * License URI:       https://www.gnu.org/licenses/gpl-2.0.html
- * Text Domain:       ajsb-contact-form
+ * Text Domain:       ajs-contact-form
  *
  * @package AJSB_Contact_Form
  *
@@ -39,7 +40,7 @@ define( 'AJSB_CF_FORM_POST_TYPE', 'ajsb_cf_form' );
 define( 'AJSB_CF_ENTRY_POST_TYPE', 'ajsb_cf_entry' );
 define( 'AJSB_CF_FORM_META', '_ajsb_cf_form' );
 define( 'AJSB_CF_ENTRY_META', '_ajsb_cf_data' );
-define( 'AJSB_CF_TEXT_DOMAIN', 'ajsb-contact-form' );
+define( 'AJSB_CF_TEXT_DOMAIN', 'ajs-contact-form' );
 define( 'AJSB_CF_UPLOAD_DIR', 'ajsb-contact-form' );
 
 require_once AJSB_CF_DIR . 'includes/helpers.php';

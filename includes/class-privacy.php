@@ -28,7 +28,7 @@ final class Ajsb_Contact_Form_Privacy {
 	 */
 	public static function register_exporter( $exporters ) {
 		$exporters['ajsb-contact-form'] = array(
-			'exporter_friendly_name' => __( 'AJS Contact Form submissions', 'ajsb-contact-form' ),
+			'exporter_friendly_name' => __( 'AJS Contact Form submissions', 'ajs-contact-form' ),
 			'callback'               => array( __CLASS__, 'export' ),
 		);
 		return $exporters;
@@ -42,7 +42,7 @@ final class Ajsb_Contact_Form_Privacy {
 	 */
 	public static function register_eraser( $erasers ) {
 		$erasers['ajsb-contact-form'] = array(
-			'eraser_friendly_name' => __( 'AJS Contact Form submissions', 'ajsb-contact-form' ),
+			'eraser_friendly_name' => __( 'AJS Contact Form submissions', 'ajs-contact-form' ),
 			'callback'             => array( __CLASS__, 'erase' ),
 		);
 		return $erasers;
@@ -66,15 +66,15 @@ final class Ajsb_Contact_Form_Privacy {
 					if ( is_string( $single ) && is_email( $single ) && strtolower( $single ) === strtolower( $email_address ) ) {
 						$items[] = array(
 							'group_id'    => 'ajsb-contact-form',
-							'group_label' => __( 'Contact form submissions', 'ajsb-contact-form' ),
+							'group_label' => __( 'Contact form submissions', 'ajs-contact-form' ),
 							'item_id'     => 'entry-' . $entry['id'],
 							'data'        => array(
 								array(
-									'name'  => __( 'Submission', 'ajsb-contact-form' ),
+									'name'  => __( 'Submission', 'ajs-contact-form' ),
 									'value' => wp_json_encode( $entry['fields'] ),
 								),
 								array(
-									'name'  => __( 'Date', 'ajsb-contact-form' ),
+									'name'  => __( 'Date', 'ajs-contact-form' ),
 									'value' => $entry['date'],
 								),
 							),
@@ -134,8 +134,8 @@ final class Ajsb_Contact_Form_Privacy {
 		}
 
 		wp_add_privacy_policy_content(
-			__( 'AJS Contact Form', 'ajsb-contact-form' ),
-			__( 'When you submit one of our contact forms, we store the information you provide (such as your name, email address and message) so that we can respond to your enquiry. Submissions are kept for a limited period and may be exported or removed on request.', 'ajsb-contact-form' )
+			__( 'AJS Contact Form', 'ajs-contact-form' ),
+			__( 'When you submit one of our contact forms, we store the information you provide (such as your name, email address and message) so that we can respond to your enquiry. Submissions are kept for a limited period and may be exported or removed on request.', 'ajs-contact-form' )
 		);
 	}
 }

@@ -28,8 +28,8 @@ final class Ajsb_Contact_Form_Forms {
 			AJSB_CF_FORM_POST_TYPE,
 			array(
 				'labels'              => array(
-					'name'          => __( 'AJS Contact Forms', 'ajsb-contact-form' ),
-					'singular_name' => __( 'Contact Form', 'ajsb-contact-form' ),
+					'name'          => __( 'AJS Contact Forms', 'ajs-contact-form' ),
+					'singular_name' => __( 'Contact Form', 'ajs-contact-form' ),
 				),
 				'public'              => false,
 				'show_ui'             => false,
@@ -49,8 +49,8 @@ final class Ajsb_Contact_Form_Forms {
 			AJSB_CF_ENTRY_POST_TYPE,
 			array(
 				'labels'              => array(
-					'name'          => __( 'Form Entries', 'ajsb-contact-form' ),
-					'singular_name' => __( 'Form Entry', 'ajsb-contact-form' ),
+					'name'          => __( 'Form Entries', 'ajs-contact-form' ),
+					'singular_name' => __( 'Form Entry', 'ajs-contact-form' ),
 				),
 				'public'              => false,
 				'show_ui'             => false,
@@ -73,7 +73,7 @@ final class Ajsb_Contact_Form_Forms {
 	 */
 	public static function default_form() {
 		$default = array(
-			'title'      => __( 'New contact form', 'ajsb-contact-form' ),
+			'title'      => __( 'New contact form', 'ajs-contact-form' ),
 			'form'       => "[text* your-name label \"Your name\"]\n[email* your-email label \"Email\"]\n[textarea your-message label \"Message\"]\n[submit \"Send message\"]",
 			'mail'       => array(
 				'template'    => 'default',
@@ -88,14 +88,14 @@ final class Ajsb_Contact_Form_Forms {
 				'attachments' => 1,
 			),
 			'messages'   => array(
-				'required'      => __( 'Please fill out this field.', 'ajsb-contact-form' ),
-				'invalid_email' => __( 'Please enter a valid email address.', 'ajsb-contact-form' ),
-				'invalid_url'   => __( 'Please enter a valid URL.', 'ajsb-contact-form' ),
-				'invalid_number'=> __( 'Please enter a valid number.', 'ajsb-contact-form' ),
-				'too_short'     => __( 'This value is too short.', 'ajsb-contact-form' ),
-				'file_type'     => __( 'This file type is not allowed.', 'ajsb-contact-form' ),
-				'file_size'     => __( 'This file is too large.', 'ajsb-contact-form' ),
-				'accepted'      => __( 'Please accept this term.', 'ajsb-contact-form' ),
+				'required'      => __( 'Please fill out this field.', 'ajs-contact-form' ),
+				'invalid_email' => __( 'Please enter a valid email address.', 'ajs-contact-form' ),
+				'invalid_url'   => __( 'Please enter a valid URL.', 'ajs-contact-form' ),
+				'invalid_number'=> __( 'Please enter a valid number.', 'ajs-contact-form' ),
+				'too_short'     => __( 'This value is too short.', 'ajs-contact-form' ),
+				'file_type'     => __( 'This file type is not allowed.', 'ajs-contact-form' ),
+				'file_size'     => __( 'This file is too large.', 'ajs-contact-form' ),
+				'accepted'      => __( 'Please accept this term.', 'ajs-contact-form' ),
 			),
 			'settings'   => array(
 				'ajax'             => 1,
@@ -223,7 +223,7 @@ final class Ajsb_Contact_Form_Forms {
 	 */
 	public static function save( $form_id, $data ) {
 		$config = self::sanitize( $data );
-		$title  = '' !== $config['title'] ? $config['title'] : __( 'Untitled form', 'ajsb-contact-form' );
+		$title  = '' !== $config['title'] ? $config['title'] : __( 'Untitled form', 'ajs-contact-form' );
 
 		if ( $form_id > 0 ) {
 			$result = wp_update_post(
@@ -273,10 +273,10 @@ final class Ajsb_Contact_Form_Forms {
 	public static function duplicate( $form_id ) {
 		$form = self::get( $form_id );
 		if ( ! $form ) {
-			return new WP_Error( 'ajsb_cf_missing', __( 'Form not found.', 'ajsb-contact-form' ) );
+			return new WP_Error( 'ajsb_cf_missing', __( 'Form not found.', 'ajs-contact-form' ) );
 		}
 
-		$form['title'] = sprintf( /* translators: %s: original form title. */ __( '%s (copy)', 'ajsb-contact-form' ), $form['title'] );
+		$form['title'] = sprintf( /* translators: %s: original form title. */ __( '%s (copy)', 'ajs-contact-form' ), $form['title'] );
 		unset( $form['id'], $form['slug'] );
 
 		return self::save( 0, $form );
