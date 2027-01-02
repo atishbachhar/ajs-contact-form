@@ -72,6 +72,15 @@
 	});
 
 	document.addEventListener('click', function (event) {
+		var confirmLink = event.target && event.target.closest ? event.target.closest('.ajsb-cf-confirm-delete') : null;
+		if (confirmLink) {
+			var message = confirmLink.getAttribute('data-confirm') || config.confirmDelete || 'Delete permanently?';
+			if (!window.confirm(message)) {
+				event.preventDefault();
+			}
+			return;
+		}
+
 		var target = event.target;
 		if (target && target.classList && target.classList.contains('ajsb-cf-remove-row')) {
 			var row = target.closest('tr');

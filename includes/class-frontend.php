@@ -57,12 +57,12 @@ final class Ajsb_Contact_Form_Frontend {
 
 		$form = false;
 		if ( absint( $atts['id'] ) > 0 ) {
-			$form = Ajsb_Contact_Form_Forms::get( absint( $atts['id'] ) );
+			$form = Ajsb_Contact_Form_Forms::get( absint( $atts['id'] ), true );
 		}
 		if ( ! $form && '' !== trim( $atts['title'] ) ) {
 			foreach ( Ajsb_Contact_Form_Forms::all() as $item ) {
 				if ( strtolower( $item['title'] ) === strtolower( trim( $atts['title'] ) ) ) {
-					$form = Ajsb_Contact_Form_Forms::get( $item['id'] );
+					$form = Ajsb_Contact_Form_Forms::get( $item['id'], true );
 					break;
 				}
 			}

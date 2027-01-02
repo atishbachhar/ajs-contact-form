@@ -30,7 +30,8 @@ final class Ajsb_Contact_Form_Admin {
 		add_action( 'admin_notices', array( __CLASS__, 'notices' ) );
 		add_filter( 'plugin_action_links_' . AJSB_CF_BASENAME, array( __CLASS__, 'action_links' ) );
 		add_action( 'wp_dashboard_setup', array( __CLASS__, 'dashboard_widget' ) );
-		add_action( 'admin_head', array( __CLASS__, 'hide_entry_submenu' ) );
+		add_filter( 'parent_file', array( __CLASS__, 'highlight_parent_menu' ) );
+		add_filter( 'submenu_file', array( __CLASS__, 'highlight_submenu' ) );
 	}
 
 	/**
@@ -54,21 +55,37 @@ final class Ajsb_Contact_Form_Admin {
 		add_submenu_page( self::SLUG, __( 'All Forms', 'ajs-contact-form' ), __( 'All Forms', 'ajs-contact-form' ), $capability, self::SLUG, array( __CLASS__, 'forms_page' ) );
 		add_submenu_page( self::SLUG, __( 'Add New Form', 'ajs-contact-form' ), __( 'Add New', 'ajs-contact-form' ), $capability, 'ajsb-contact-form-editor', array( __CLASS__, 'editor_page' ) );
 		add_submenu_page( self::SLUG, __( 'Form Entries', 'ajs-contact-form' ), __( 'Entries', 'ajs-contact-form' ), $capability, 'ajsb-contact-form-entries', array( __CLASS__, 'entries_page' ) );
-		add_submenu_page( self::SLUG, __( 'Entry Details', 'ajs-contact-form' ), __( 'Entry Details', 'ajs-contact-form' ), $capability, 'ajsb-contact-form-entry', array( __CLASS__, 'entry_page' ) );
+		// Register Entry Details with an empty parent slug so it remains directly accessible without appearing in the admin menu.
+		add_submenu_page( '', __( 'Entry Details', 'ajs-contact-form' ), __( 'Entry Details', 'ajs-contact-form' ), $capability, 'ajsb-contact-form-entry', array( __CLASS__, 'entry_page' ) );
 		add_submenu_page( self::SLUG, __( 'AJS Contact Form Settings', 'ajs-contact-form' ), __( 'Settings', 'ajs-contact-form' ), $capability, Ajsb_Contact_Form_Settings::PAGE, array( __CLASS__, 'settings_page' ) );
 	}
 
 	/**
-	 * Hide the hidden Entry Details submenu without unregistering its page hook.
+	 * Keep the AJS Contact Form top-level menu active when viewing an entry.
 	 *
-	 * Removing the submenu with remove_submenu_page() also breaks direct access
-	 * to the page, so hide it visually after WordPress registers the hook.
-	 *
-	 * @return void
+	 * @param string $parent_file Parent menu slug.
+	 * @return string
 	 */
-	public static function hide_entry_submenu() {
-		echo '<style id="ajsb-cf-hidden-entry-submenu">#adminmenu a[href*="page=ajsb-contact-form-entry"]{display:none!important;}</style>';
-		echo '<script>document.addEventListener("DOMContentLoaded",function(){document.querySelectorAll(\'#adminmenu a[href*="page=ajsb-contact-form-entry"]\').forEach(function(link){var item=link.closest("li");if(item){item.remove();}});});</script>';
+	public static function highlight_parent_menu( $parent_file ) {
+		$page = isset( $_GET['page'] ) ? sanitize_key( wp_unslash( $_GET['page'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only menu highlighting.
+		if ( 'ajsb-contact-form-entry' === $page ) {
+			return self::SLUG;
+		}
+		return $parent_file;
+	}
+
+	/**
+	 * Highlight the Entries submenu when viewing an entry detail screen.
+	 *
+	 * @param string|null $submenu_file Submenu slug.
+	 * @return string|null
+	 */
+	public static function highlight_submenu( $submenu_file ) {
+		$page = isset( $_GET['page'] ) ? sanitize_key( wp_unslash( $_GET['page'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only menu highlighting.
+		if ( 'ajsb-contact-form-entry' === $page ) {
+			return 'ajsb-contact-form-entries';
+		}
+		return $submenu_file;
 	}
 
 	/**
@@ -77,14 +94,27 @@ final class Ajsb_Contact_Form_Admin {
 	 * @return void
 	 */
 	public static function handle_actions() {
+		$get_page  = isset( $_GET['page'] ) ? sanitize_key( wp_unslash( $_GET['page'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- verified per action below.
+		$post_page = isset( $_POST['page'] ) ? sanitize_key( wp_unslash( $_POST['page'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Missing -- verified per action below.
+
+		// Authenticated download of an uploaded entry attachment.
+		if ( isset( $_GET['ajsb_cf_download'] ) && 'ajsb-contact-form-entry' === $get_page ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- verified below.
+			$entry_id = absint( $_GET['entry'] ?? 0 ); // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- verified below.
+			Ajsb_Contact_Form_Security::verify_admin_request( 'ajsb_cf_download_' . $entry_id );
+			$field = isset( $_GET['field'] ) ? Ajsb_Contact_Form_Security::sanitize_key_name( sanitize_key( wp_unslash( $_GET['field'] ) ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- nonce verified above.
+			$index = absint( $_GET['index'] ?? 0 ); // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- nonce verified above.
+			self::serve_attachment( $entry_id, $field, $index );
+		}
+
 		// Save a form from the editor.
-		if ( isset( $_POST['ajsb_cf_save'] ) ) {
+		if ( isset( $_POST['ajsb_cf_save'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Missing -- verified below.
 			$form_id = absint( $_POST['ajsb_cf_form_id'] ?? 0 ); // phpcs:ignore WordPress.Security.NonceVerification.Missing -- verified below.
 			Ajsb_Contact_Form_Security::verify_admin_request( 'ajsb_cf_save_form_' . $form_id );
 
-			$payload  = isset( $_POST['ajsb_cf'] ) && is_array( $_POST['ajsb_cf'] ) ? wp_unslash( $_POST['ajsb_cf'] ) : array(); // phpcs:ignore WordPress.Security.NonceVerification.Missing, WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- nonce verified above; sanitized by Forms::sanitize().
-			$existing = $form_id > 0 ? Ajsb_Contact_Form_Forms::get( $form_id ) : Ajsb_Contact_Form_Forms::default_form();
-			$merged   = is_array( $existing ) ? $existing : Ajsb_Contact_Form_Forms::default_form();
+			$raw_payload = isset( $_POST['ajsb_cf'] ) && is_array( $_POST['ajsb_cf'] ) ? wp_unslash( $_POST['ajsb_cf'] ) : array(); // phpcs:ignore WordPress.Security.NonceVerification.Missing, WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- nonce verified above; immediately sanitized via sanitize_payload().
+			$payload     = Ajsb_Contact_Form_Forms::sanitize_payload( $raw_payload );
+			$existing    = $form_id > 0 ? Ajsb_Contact_Form_Forms::get( $form_id ) : Ajsb_Contact_Form_Forms::default_form();
+			$merged      = is_array( $existing ) ? $existing : Ajsb_Contact_Form_Forms::default_form();
 			unset( $merged['id'], $merged['slug'] );
 
 			// The editor saves one tab at a time, so preserve values from other tabs.
@@ -99,7 +129,7 @@ final class Ajsb_Contact_Form_Admin {
 			}
 
 			// An empty repeatable table means "remove all rows" for that tab.
-			$tab          = isset( $_POST['ajsb_cf_active_tab'] ) ? sanitize_key( wp_unslash( $_POST['ajsb_cf_active_tab'] ) ) : 'form'; // phpcs:ignore WordPress.Security.NonceVerification.Missing -- nonce verified above.
+			$tab           = isset( $_POST['ajsb_cf_active_tab'] ) ? sanitize_key( wp_unslash( $_POST['ajsb_cf_active_tab'] ) ) : 'form'; // phpcs:ignore WordPress.Security.NonceVerification.Missing -- nonce verified above.
 			$repeater_tabs = array(
 				'logic' => array( 'conditions' ),
 				'steps' => array( 'steps' ),
@@ -125,12 +155,12 @@ final class Ajsb_Contact_Form_Admin {
 
 		// Forms list actions.
 		$form_action = isset( $_GET['action'] ) ? sanitize_key( wp_unslash( $_GET['action'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- verified per action below.
-		if ( in_array( $form_action, array( 'duplicate', 'delete' ), true) && isset( $_GET['page'] ) && self::SLUG === $_GET['page'] ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- verified per action below.
+		if ( in_array( $form_action, array( 'duplicate', 'delete' ), true ) && self::SLUG === $get_page ) {
 			$form_id = absint( $_GET['form'] ?? 0 ); // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- verified below.
-			check_admin_referer( 'ajsb_cf_' . $form_action . '_' . $form_id );
+			Ajsb_Contact_Form_Security::verify_admin_request( 'ajsb_cf_' . $form_action . '_' . $form_id );
 
 			if ( 'duplicate' === $form_action ) {
-				$new_id = Ajsb_Contact_Form_Forms::duplicate( $form_id );
+				$new_id       = Ajsb_Contact_Form_Forms::duplicate( $form_id );
 				self::$notice = is_wp_error( $new_id ) ? array( 'error', $new_id->get_error_message() ) : array( 'success', __( 'Form duplicated.', 'ajs-contact-form' ) );
 			} else {
 				Ajsb_Contact_Form_Forms::delete( $form_id );
@@ -139,9 +169,11 @@ final class Ajsb_Contact_Form_Admin {
 		}
 
 		// Bulk form delete.
-		if ( isset( $_POST['action'] ) && 'delete' === $_POST['action'] && ! empty( $_POST['form_ids'] ) && isset( $_POST['page'] ) && self::SLUG === $_POST['page'] ) { // phpcs:ignore WordPress.Security.NonceVerification.Missing -- verified below.
-			check_admin_referer( 'bulk-forms' );
-			foreach ( array_map( 'absint', (array) $_POST['form_ids'] ) as $form_id ) { // phpcs:ignore WordPress.Security.NonceVerification.Missing -- nonce verified above.
+		$post_action = isset( $_POST['action'] ) ? sanitize_key( wp_unslash( $_POST['action'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Missing -- verified below.
+		if ( 'delete' === $post_action && ! empty( $_POST['form_ids'] ) && self::SLUG === $post_page ) { // phpcs:ignore WordPress.Security.NonceVerification.Missing -- verified below.
+			Ajsb_Contact_Form_Security::verify_admin_request( 'bulk-forms' );
+			$form_ids = array_map( 'absint', (array) wp_unslash( $_POST['form_ids'] ) ); // phpcs:ignore WordPress.Security.NonceVerification.Missing -- nonce verified above.
+			foreach ( $form_ids as $form_id ) {
 				Ajsb_Contact_Form_Forms::delete( $form_id );
 			}
 			self::$notice = array( 'success', __( 'Selected forms deleted.', 'ajs-contact-form' ) );
@@ -149,15 +181,15 @@ final class Ajsb_Contact_Form_Admin {
 
 		// CSV export.
 		if ( isset( $_GET['ajsb_cf_export'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- verified below.
-			check_admin_referer( 'ajsb_cf_export' );
+			Ajsb_Contact_Form_Security::verify_admin_request( 'ajsb_cf_export' );
 			Ajsb_Contact_Form_Entries::export_csv( absint( $_GET['form_id'] ?? 0 ) ); // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- nonce verified above.
 		}
 
 		// Entry actions.
 		$entry_action = isset( $_GET['action'] ) ? sanitize_key( wp_unslash( $_GET['action'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- verified per action below.
-		if ( in_array( $entry_action, array( 'mark_read', 'mark_unread', 'delete' ), true ) && isset( $_GET['page'] ) && 'ajsb-contact-form-entries' === $_GET['page'] ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- verified per action below.
+		if ( in_array( $entry_action, array( 'mark_read', 'mark_unread', 'delete' ), true ) && 'ajsb-contact-form-entries' === $get_page ) {
 			$entry_id = absint( $_GET['entry'] ?? 0 ); // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- verified below.
-			check_admin_referer( 'ajsb_cf_entry_' . $entry_id );
+			Ajsb_Contact_Form_Security::verify_admin_request( 'ajsb_cf_entry_' . $entry_id );
 
 			if ( 'delete' === $entry_action ) {
 				Ajsb_Contact_Form_Entries::delete( $entry_id );
@@ -168,17 +200,55 @@ final class Ajsb_Contact_Form_Admin {
 		}
 
 		// Bulk entry actions.
-		if ( isset( $_POST['action'] ) && in_array( $_POST['action'], array( 'mark_read', 'mark_unread', 'delete' ), true ) && ! empty( $_POST['entry_ids'] ) && isset( $_POST['page'] ) && 'ajsb-contact-form-entries' === $_POST['page'] ) { // phpcs:ignore WordPress.Security.NonceVerification.Missing -- verified below.
-			check_admin_referer( 'bulk-entries' );
-			foreach ( array_map( 'absint', (array) $_POST['entry_ids'] ) as $entry_id ) { // phpcs:ignore WordPress.Security.NonceVerification.Missing -- nonce verified above.
-				if ( 'delete' === $_POST['action'] ) { // phpcs:ignore WordPress.Security.NonceVerification.Missing -- nonce verified above.
+		if ( in_array( $post_action, array( 'mark_read', 'mark_unread', 'delete' ), true ) && ! empty( $_POST['entry_ids'] ) && 'ajsb-contact-form-entries' === $post_page ) { // phpcs:ignore WordPress.Security.NonceVerification.Missing -- verified below.
+			Ajsb_Contact_Form_Security::verify_admin_request( 'bulk-entries' );
+			$entry_ids = array_map( 'absint', (array) wp_unslash( $_POST['entry_ids'] ) ); // phpcs:ignore WordPress.Security.NonceVerification.Missing -- nonce verified above.
+			foreach ( $entry_ids as $entry_id ) {
+				if ( 'delete' === $post_action ) {
 					Ajsb_Contact_Form_Entries::delete( $entry_id );
 				} else {
-					Ajsb_Contact_Form_Entries::set_status( $entry_id, 'mark_read' === $_POST['action'] ? 'read' : 'unread' ); // phpcs:ignore WordPress.Security.NonceVerification.Missing -- nonce verified above.
+					Ajsb_Contact_Form_Entries::set_status( $entry_id, 'mark_read' === $post_action ? 'read' : 'unread' );
 				}
 			}
 			self::$notice = array( 'success', __( 'Selected entries updated.', 'ajs-contact-form' ) );
 		}
+	}
+
+	/**
+	 * Stream a protected entry attachment to an authorized administrator.
+	 *
+	 * @param int    $entry_id Entry id.
+	 * @param string $field    Field name.
+	 * @param int    $index    File index within the field.
+	 * @return void
+	 */
+	private static function serve_attachment( $entry_id, $field, $index ) {
+		$entry = Ajsb_Contact_Form_Entries::get( $entry_id );
+		if ( ! $entry || '' === $field || ! isset( $entry['files'][ $field ][ $index ] ) ) {
+			wp_die( esc_html__( 'File not found.', 'ajs-contact-form' ), '', array( 'response' => 404 ) );
+		}
+
+		$file     = $entry['files'][ $field ][ $index ];
+		$raw_path = isset( $file['file'] ) ? (string) $file['file'] : '';
+		$base_dir = realpath( Ajsb_Contact_Form_Security::upload_dir()['basedir'] );
+		$real     = '' !== $raw_path ? realpath( $raw_path ) : false;
+
+		if ( ! $base_dir || ! $real || 0 !== strpos( $real, trailingslashit( $base_dir ) ) || ! is_file( $real ) || ! is_readable( $real ) ) {
+			wp_die( esc_html__( 'File not found.', 'ajs-contact-form' ), '', array( 'response' => 404 ) );
+		}
+
+		$filename = sanitize_file_name( ! empty( $file['name'] ) ? $file['name'] : basename( $real ) );
+		$checked  = wp_check_filetype_and_ext( $real, $filename );
+		$mime     = ! empty( $checked['type'] ) ? $checked['type'] : 'application/octet-stream';
+
+		nocache_headers();
+		header( 'X-Content-Type-Options: nosniff' );
+		header( 'Content-Type: ' . $mime );
+		header( 'Content-Disposition: attachment; filename="' . $filename . '"' );
+		header( 'Content-Length: ' . (string) filesize( $real ) );
+		// phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_readfile -- streaming binary download with headers.
+		readfile( $real );
+		exit;
 	}
 
 	/**
@@ -217,7 +287,8 @@ final class Ajsb_Contact_Form_Admin {
 	 * @return void
 	 */
 	public static function notices() {
-		if ( isset( $_GET['saved'] ) && '1' === sanitize_text_field( wp_unslash( $_GET['saved'] ) ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- display only.
+		$page = isset( $_GET['page'] ) ? sanitize_key( wp_unslash( $_GET['page'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- display only.
+		if ( 'ajsb-contact-form-editor' === $page && isset( $_GET['saved'] ) && '1' === sanitize_text_field( wp_unslash( $_GET['saved'] ) ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- display only.
 			echo '<div class="notice notice-success is-dismissible"><p>' . esc_html__( 'Form saved.', 'ajs-contact-form' ) . '</p></div>';
 		}
 
@@ -798,6 +869,10 @@ final class Ajsb_Contact_Form_Admin {
 	 * @return void
 	 */
 	public static function entry_page() {
+		if ( ! Ajsb_Contact_Form_Security::can_manage() ) {
+			wp_die( esc_html__( 'You do not have permission to view contact form entries.', 'ajs-contact-form' ), '', array( 'response' => 403 ) );
+		}
+
 		$entry = Ajsb_Contact_Form_Entries::get( absint( $_GET['entry'] ?? 0 ) ); // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- display only.
 		if ( ! $entry ) {
 			wp_die( esc_html__( 'Entry not found.', 'ajs-contact-form' ) );
@@ -817,9 +892,22 @@ final class Ajsb_Contact_Form_Admin {
 		foreach ( $entry['fields'] as $name => $value ) {
 			echo '<tr><th>' . esc_html( ajsb_contact_form_humanize( $name ) ) . '</th><td>' . esc_html( is_array( $value ) ? implode( ', ', $value ) : $value ) . '</td></tr>';
 		}
-		foreach ( $entry['files'] as $files ) {
-			foreach ( (array) $files as $file ) {
-				echo '<tr><th>' . esc_html__( 'File', 'ajs-contact-form' ) . '</th><td><a href="' . esc_url( $file['url'] ?? '' ) . '" target="_blank" rel="noopener noreferrer">' . esc_html( $file['name'] ?? '' ) . '</a></td></tr>';
+		foreach ( $entry['files'] as $field_name => $files ) {
+			foreach ( (array) $files as $file_index => $file ) {
+				$download_url = wp_nonce_url(
+					add_query_arg(
+						array(
+							'page'             => 'ajsb-contact-form-entry',
+							'ajsb_cf_download' => 1,
+							'entry'            => absint( $entry['id'] ),
+							'field'            => Ajsb_Contact_Form_Security::sanitize_key_name( $field_name ),
+							'index'            => absint( $file_index ),
+						),
+						admin_url( 'admin.php' )
+					),
+					'ajsb_cf_download_' . absint( $entry['id'] )
+				);
+				echo '<tr><th>' . esc_html__( 'File', 'ajs-contact-form' ) . '</th><td><a href="' . esc_url( $download_url ) . '">' . esc_html( $file['name'] ?? '' ) . '</a></td></tr>';
 			}
 		}
 		$meta = $entry['meta'];

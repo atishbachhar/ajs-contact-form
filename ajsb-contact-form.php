@@ -2,7 +2,7 @@
 /**
  * Plugin Name:       AJS Contact Form
  * Description:       A powerful, dependency-free contact form builder for WordPress with a visual tag editor, multi-step forms, conditional logic, file uploads, entry management, CSV export, email templates, spam protection, webhooks and a REST API.
- * Version:           1.0.0
+ * Version:           1.0.1
  * Requires at least: 6.4
  * Requires PHP:      7.4
  * Author:            Shuddha Enterprise
@@ -30,7 +30,7 @@ if ( class_exists( 'Ajsb_Contact_Form_Forms', false ) ) {
 	return;
 }
 
-define( 'AJSB_CF_VERSION', '1.0.0' );
+define( 'AJSB_CF_VERSION', '1.0.1' );
 define( 'AJSB_CF_FILE', __FILE__ );
 define( 'AJSB_CF_DIR', plugin_dir_path( __FILE__ ) );
 define( 'AJSB_CF_URL', plugin_dir_url( __FILE__ ) );

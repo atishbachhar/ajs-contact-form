@@ -126,10 +126,11 @@ final class Ajsb_Contact_Form_Forms {
 	/**
 	 * Get one form with its configuration merged over defaults.
 	 *
-	 * @param int $form_id Form id.
+	 * @param int  $form_id        Form id.
+	 * @param bool $published_only When true, return false unless post_status is 'publish'.
 	 * @return array|false Form array or false when missing.
 	 */
-	public static function get( $form_id ) {
+	public static function get( $form_id, $published_only = false ) {
 		$form_id = Ajsb_Contact_Form_Security::is_valid_id( $form_id );
 		if ( 0 === $form_id ) {
 			return false;
@@ -137,6 +138,10 @@ final class Ajsb_Contact_Form_Forms {
 
 		$post = get_post( $form_id );
 		if ( ! $post || AJSB_CF_FORM_POST_TYPE !== $post->post_type ) {
+			return false;
+		}
+
+		if ( $published_only && 'publish' !== $post->post_status ) {
 			return false;
 		}
 
@@ -298,13 +303,85 @@ final class Ajsb_Contact_Form_Forms {
 	}
 
 	/**
+	 * Sanitize an unslashed admin form payload immediately after reading $_POST.
+	 *
+	 * Whitelists allowed top-level keys and sanitizes every nested value before
+	 * it is merged with existing form settings.
+	 *
+	 * @param mixed $raw Unslashed payload array.
+	 * @return array
+	 */
+	public static function sanitize_payload( $raw ) {
+		if ( ! is_array( $raw ) ) {
+			return array();
+		}
+
+		$allowed = array( 'title', 'form', 'mail', 'messages', 'settings', 'conditions', 'steps', 'layout', 'spam', 'webhooks' );
+		$clean   = array();
+
+		foreach ( $raw as $key => $value ) {
+			$key = sanitize_key( (string) $key );
+			if ( ! in_array( $key, $allowed, true ) ) {
+				continue;
+			}
+
+			if ( 'form' === $key ) {
+				$clean[ $key ] = self::sanitize_form_tags( $value );
+			} elseif ( 'mail' === $key && is_array( $value ) ) {
+				$mail = array();
+				foreach ( $value as $mail_key => $mail_value ) {
+					$mail_key = sanitize_key( (string) $mail_key );
+					if ( 'body' === $mail_key ) {
+						$mail[ $mail_key ] = is_string( $mail_value ) ? wp_kses_post( $mail_value ) : '';
+					} else {
+						$mail[ $mail_key ] = is_scalar( $mail_value ) ? sanitize_text_field( (string) $mail_value ) : '';
+					}
+				}
+				$clean[ $key ] = $mail;
+			} elseif ( 'settings' === $key && is_array( $value ) ) {
+				$settings = array();
+				foreach ( $value as $setting_key => $setting_value ) {
+					$setting_key = sanitize_key( (string) $setting_key );
+					if ( 'redirect_url' === $setting_key ) {
+						$settings[ $setting_key ] = is_scalar( $setting_value ) ? esc_url_raw( (string) $setting_value ) : '';
+					} else {
+						$settings[ $setting_key ] = is_scalar( $setting_value ) ? sanitize_text_field( (string) $setting_value ) : '';
+					}
+				}
+				$clean[ $key ] = $settings;
+			} elseif ( 'webhooks' === $key && is_array( $value ) ) {
+				$hooks = array();
+				foreach ( $value as $hook ) {
+					if ( ! is_array( $hook ) ) {
+						continue;
+					}
+					$hooks[] = array(
+						'url'    => isset( $hook['url'] ) && is_scalar( $hook['url'] ) ? esc_url_raw( (string) $hook['url'] ) : '',
+						'secret' => isset( $hook['secret'] ) && is_scalar( $hook['secret'] ) ? sanitize_text_field( (string) $hook['secret'] ) : '',
+						'event'  => isset( $hook['event'] ) && is_scalar( $hook['event'] ) ? sanitize_key( (string) $hook['event'] ) : 'success',
+					);
+				}
+				$clean[ $key ] = $hooks;
+			} elseif ( is_array( $value ) ) {
+				$clean[ $key ] = map_deep( $value, 'sanitize_text_field' );
+			} else {
+				$clean[ $key ] = is_scalar( $value ) ? sanitize_text_field( (string) $value ) : '';
+			}
+		}
+
+		return $clean;
+	}
+
+	/**
 	 * Sanitize a form configuration.
 	 *
-	 * @param array $data Raw form data.
+	 * Expects already-unslashed input.
+	 *
+	 * @param array $data Unslashed form data.
 	 * @return array
 	 */
 	public static function sanitize( $data ) {
-		$data    = is_array( $data ) ? wp_unslash( $data ) : array();
+		$data    = is_array( $data ) ? $data : array();
 		$default = self::default_form();
 		$config  = array(
 			'title'      => isset( $data['title'] ) ? sanitize_text_field( $data['title'] ) : '',
@@ -324,8 +401,6 @@ final class Ajsb_Contact_Form_Forms {
 				$config['mail'][ $key ] = ajsb_contact_form_bool( $value ) ? 1 : 0;
 			} elseif ( 'body' === $key ) {
 				$config['mail'][ $key ] = wp_kses_post( $value );
-			} elseif ( 'to' === $key || 'cc' === $key || 'bcc' === $key || 'reply_to' === $key || 'from' === $key ) {
-				$config['mail'][ $key ] = sanitize_text_field( $value );
 			} else {
 				$config['mail'][ $key ] = sanitize_text_field( $value );
 			}
@@ -338,6 +413,8 @@ final class Ajsb_Contact_Form_Forms {
 		foreach ( $config['settings'] as $key => $value ) {
 			if ( in_array( $key, array( 'ajax', 'store_entries', 'redirect_enabled' ), true ) ) {
 				$config['settings'][ $key ] = ajsb_contact_form_bool( $value ) ? 1 : 0;
+			} elseif ( 'redirect_url' === $key ) {
+				$config['settings'][ $key ] = esc_url_raw( $value );
 			} else {
 				$config['settings'][ $key ] = sanitize_text_field( $value );
 			}
@@ -352,12 +429,19 @@ final class Ajsb_Contact_Form_Forms {
 			if ( ! is_array( $rule ) || empty( $rule['field'] ) ) {
 				continue;
 			}
+			$targets = array();
+			if ( isset( $rule['targets'] ) ) {
+				$raw_targets = is_array( $rule['targets'] ) ? $rule['targets'] : explode( ',', (string) $rule['targets'] );
+				$targets     = array_values( array_filter( array_map( array( 'Ajsb_Contact_Form_Security', 'sanitize_key_name' ), $raw_targets ) ) );
+			}
+			$operator           = isset( $rule['operator'] ) ? (string) $rule['operator'] : 'equals';
+			$action             = isset( $rule['action'] ) ? (string) $rule['action'] : 'show';
 			$clean_conditions[] = array(
 				'field'    => Ajsb_Contact_Form_Security::sanitize_key_name( $rule['field'] ),
-				'operator' => in_array( $rule['operator'] ?? 'equals', array( 'equals', 'not_equals', 'contains', 'empty', 'not_empty', 'greater', 'less' ), true ) ? $rule['operator'] : 'equals',
+				'operator' => in_array( $operator, array( 'equals', 'not_equals', 'contains', 'empty', 'not_empty', 'greater', 'less' ), true ) ? $operator : 'equals',
 				'value'    => isset( $rule['value'] ) ? sanitize_text_field( $rule['value'] ) : '',
-				'action'   => in_array( $rule['action'] ?? 'show', array( 'show', 'hide', 'require' ), true ) ? $rule['action'] : 'show',
-				'targets'  => isset( $rule['targets'] ) ? array_values( array_map( array( 'Ajsb_Contact_Form_Security', 'sanitize_key_name' ), (array) $rule['targets'] ) ) : array(),
+				'action'   => in_array( $action, array( 'show', 'hide', 'require' ), true ) ? $action : 'show',
+				'targets'  => $targets,
 			);
 		}
 		$config['conditions'] = $clean_conditions;
@@ -367,10 +451,15 @@ final class Ajsb_Contact_Form_Forms {
 			if ( ! is_array( $step ) || empty( $step['title'] ) ) {
 				continue;
 			}
+			$step_fields = array();
+			if ( isset( $step['fields'] ) ) {
+				$raw_fields  = is_array( $step['fields'] ) ? $step['fields'] : explode( ',', (string) $step['fields'] );
+				$step_fields = array_values( array_filter( array_map( array( 'Ajsb_Contact_Form_Security', 'sanitize_key_name' ), $raw_fields ) ) );
+			}
 			$clean_steps[] = array(
 				'title'       => sanitize_text_field( $step['title'] ),
 				'description' => isset( $step['description'] ) ? sanitize_textarea_field( $step['description'] ) : '',
-				'fields'      => isset( $step['fields'] ) ? array_values( array_map( array( 'Ajsb_Contact_Form_Security', 'sanitize_key_name' ), (array) $step['fields'] ) ) : array(),
+				'fields'      => $step_fields,
 			);
 		}
 		$config['steps'] = $clean_steps;
@@ -384,12 +473,12 @@ final class Ajsb_Contact_Form_Forms {
 				continue;
 			}
 
-			$columns = isset( $row['columns'] ) ? max( 1, min( 4, absint( $row['columns'] ) ) ) : 1;
-			$fields  = isset( $row['fields'] ) && is_array( $row['fields'] ) ? array_values( $row['fields'] ) : array();
+			$columns       = isset( $row['columns'] ) ? max( 1, min( 4, absint( $row['columns'] ) ) ) : 1;
+			$fields        = isset( $row['fields'] ) && is_array( $row['fields'] ) ? array_values( $row['fields'] ) : array();
 			$clean_columns = array();
 
 			for ( $index = 0; $index < $columns; $index++ ) {
-				$names = isset( $fields[ $index ] ) ? (array) $fields[ $index ] : array();
+				$names           = isset( $fields[ $index ] ) ? (array) $fields[ $index ] : array();
 				$clean_columns[] = array_values(
 					array_unique(
 						array_filter(
@@ -423,19 +512,17 @@ final class Ajsb_Contact_Form_Forms {
 		}
 		$config['webhooks'] = $clean_hooks;
 
-		return apply_filters( 'ajsb_contact_form_sanitize_form', $config, $data );
+		return apply_filters( 'ajsb_contact_form_sanitize_form', $config, $config );
 	}
 
 	/**
-	 * Keep form tags readable but strip anything that looks like a script tag.
+	 * Keep form tags readable while filtering any embedded HTML through wp_kses_post().
 	 *
-	 * @param string $tags Raw tag markup.
+	 * @param string $tags Unslashed tag markup.
 	 * @return string
 	 */
 	private static function sanitize_form_tags( $tags ) {
-		$tags = is_string( $tags ) ? wp_unslash( $tags ) : '';
-		$tags = preg_replace( '/<\s*\/?\s*script[^>]*>/i', '', $tags );
-		$tags = preg_replace( '/<\s*\/?\s*(iframe|object|embed)[^>]*>/i', '', $tags );
-		return trim( $tags );
+		$tags = is_string( $tags ) ? $tags : '';
+		return trim( wp_kses_post( $tags ) );
 	}
 }

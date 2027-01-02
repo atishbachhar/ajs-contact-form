@@ -59,28 +59,39 @@ final class Ajsb_Contact_Form_Submission {
 	/**
 	 * Process a submission end to end.
 	 *
-	 * @param int $form_id Form id.
+	 * @param int        $form_id Form id.
+	 * @param array|null $input   Optional pre-parsed and sanitized input (used by REST).
 	 * @return array Response array.
 	 */
-	public static function process( $form_id ) {
-		$form = Ajsb_Contact_Form_Forms::get( $form_id );
+	public static function process( $form_id, $input = null ) {
+		$form = Ajsb_Contact_Form_Forms::get( $form_id, true );
 		if ( ! $form ) {
-			return self::response( false, __( 'This form no longer exists.', 'ajs-contact-form' ), array( 'form_missing' => true ) );
+			return self::response( false, __( 'This form no longer exists.', 'ajs-contact-form' ), array( 'form_missing' => true ), 404 );
 		}
 
-		$nonce = isset( $_POST['ajsb_cf_nonce'] ) ? sanitize_text_field( wp_unslash( $_POST['ajsb_cf_nonce'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Missing -- verified here.
+		$is_rest = is_array( $input );
+		$nonce   = $is_rest
+			? ( isset( $input['ajsb_cf_nonce'] ) ? sanitize_text_field( (string) $input['ajsb_cf_nonce'] ) : '' )
+			: ( isset( $_POST['ajsb_cf_nonce'] ) ? sanitize_text_field( wp_unslash( $_POST['ajsb_cf_nonce'] ) ) : '' ); // phpcs:ignore WordPress.Security.NonceVerification.Missing -- verified here.
+
 		if ( ! wp_verify_nonce( $nonce, 'ajsb_cf_submit_' . $form_id ) ) {
 			return self::response( false, __( 'Your session expired. Please reload the page and try again.', 'ajs-contact-form' ), array( 'nonce_failed' => true ), 403 );
 		}
 
-		$spam = Ajsb_Contact_Form_Security::spam_check( $form_id );
+		$spam_input = $is_rest ? $input : null;
+		$spam       = Ajsb_Contact_Form_Security::spam_check( $form_id, $spam_input );
 		if ( true !== $spam ) {
 			return self::response( false, $spam, array( 'spam' => true ), 403 );
 		}
 
 		$fields = Ajsb_Contact_Form_Fields::fields( $form );
-		$data   = isset( $_POST['ajsb_cf'] ) && is_array( $_POST['ajsb_cf'] ) ? wp_unslash( $_POST['ajsb_cf'] ) : array(); // phpcs:ignore WordPress.Security.NonceVerification.Missing, WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- nonce verified above; sanitized by clean_fields().
-		$clean  = Ajsb_Contact_Form_Security::clean_fields( $fields, $data );
+		if ( $is_rest ) {
+			$raw_data = isset( $input['ajsb_cf'] ) && is_array( $input['ajsb_cf'] ) ? $input['ajsb_cf'] : array();
+		} else {
+			$raw_data = isset( $_POST['ajsb_cf'] ) && is_array( $_POST['ajsb_cf'] ) ? wp_unslash( $_POST['ajsb_cf'] ) : array(); // phpcs:ignore WordPress.Security.NonceVerification.Missing, WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- nonce verified above; immediately sanitized via sanitize_submission_data().
+		}
+		$data  = Ajsb_Contact_Form_Security::sanitize_submission_data( $raw_data, $fields );
+		$clean = Ajsb_Contact_Form_Security::clean_fields( $fields, $data );
 
 		$upload_result = self::handle_uploads( $fields, $form );
 
@@ -103,6 +114,10 @@ final class Ajsb_Contact_Form_Submission {
 			return self::response( false, __( 'Please check the highlighted fields.', 'ajs-contact-form' ), array( 'errors' => $errors ), 400 );
 		}
 
+		$referrer = $is_rest
+			? ( isset( $input['_wp_http_referer'] ) ? esc_url_raw( (string) $input['_wp_http_referer'] ) : '' )
+			: ( isset( $_POST['_wp_http_referer'] ) ? esc_url_raw( wp_unslash( $_POST['_wp_http_referer'] ) ) : '' ); // phpcs:ignore WordPress.Security.NonceVerification.Missing -- nonce verified above.
+
 		$submission = array(
 			'id'      => 0,
 			'form_id' => $form_id,
@@ -110,7 +125,7 @@ final class Ajsb_Contact_Form_Submission {
 			'files'   => $upload_result['files'],
 			'meta'    => array(
 				'ip'         => Ajsb_Contact_Form_Security::client_ip(),
-				'referrer'   => isset( $_POST['_wp_http_referer'] ) ? esc_url_raw( wp_unslash( $_POST['_wp_http_referer'] ) ) : '', // phpcs:ignore WordPress.Security.NonceVerification.Missing -- display only.
+				'referrer'   => $referrer,
 				'user_agent' => isset( $_SERVER['HTTP_USER_AGENT'] ) ? sanitize_text_field( wp_unslash( $_SERVER['HTTP_USER_AGENT'] ) ) : '',
 				'date'       => current_time( 'mysql' ),
 			),
@@ -205,16 +220,16 @@ final class Ajsb_Contact_Form_Submission {
 				$allowed_mimes = get_allowed_mime_types();
 				$mimes         = array();
 				foreach ( $allowed_mimes as $extensions => $mime ) {
-					foreach ( explode( '|', $extensions ) as $extension ) {
-						if ( in_array( $extension, $types, true ) ) {
-							$mimes[ $extension ] = $mime;
+					foreach ( explode( '|', $extensions ) as $ext_key ) {
+						if ( empty( $types ) || in_array( $ext_key, $types, true ) ) {
+							$mimes[ $ext_key ] = $mime;
 						}
 					}
 				}
-				foreach ( $types as $type ) {
-					if ( ! isset( $mimes[ $type ] ) ) {
-						$mimes[ $type ] = 'application/octet-stream';
-					}
+
+				if ( empty( $mimes ) || ( ! empty( $types ) && ! isset( $mimes[ $extension ] ) ) ) {
+					$result['errors'][ $name ] = ajsb_contact_form_get( $form, array( 'messages', 'file_type' ), __( 'This file type is not allowed.', 'ajs-contact-form' ) );
+					continue;
 				}
 
 				$file = array(
@@ -225,7 +240,10 @@ final class Ajsb_Contact_Form_Submission {
 					'size'     => absint( $uploads['size'][ $name ][ $i ] ),
 				);
 
-				Ajsb_Contact_Form_Security::ensure_upload_dir();
+				if ( false === Ajsb_Contact_Form_Security::ensure_upload_dir() ) {
+					$result['errors'][ $name ] = __( 'Upload storage is not available. Please try again later.', 'ajs-contact-form' );
+					continue;
+				}
 
 				$custom_dir = static function ( $dirs ) {
 					$dirs['subdir'] = '/' . AJSB_CF_UPLOAD_DIR;
@@ -234,8 +252,21 @@ final class Ajsb_Contact_Form_Submission {
 					return $dirs;
 				};
 
+				$unique_name = static function ( $dir, $name_part, $ext ) {
+					$token = bin2hex( random_bytes( 16 ) );
+					return sanitize_file_name( $token . '-' . ltrim( $name_part, '.' ) . $ext );
+				};
+
 				add_filter( 'upload_dir', $custom_dir );
-				$moved = wp_handle_upload( $file, array( 'test_form' => false, 'mimes' => $mimes, 'action' => 'ajsb_cf_upload' ) );
+				$moved = wp_handle_upload(
+					$file,
+					array(
+						'test_form'                => false,
+						'mimes'                    => $mimes,
+						'action'                   => 'ajsb_cf_upload',
+						'unique_filename_callback' => $unique_name,
+					)
+				);
 				remove_filter( 'upload_dir', $custom_dir );
 
 				if ( isset( $moved['error'] ) ) {
@@ -247,7 +278,7 @@ final class Ajsb_Contact_Form_Submission {
 					'name' => $file['name'],
 					'type' => $moved['type'] ?? $file['type'],
 					'file' => $moved['file'],
-					'url'  => $moved['url'],
+					'url'  => '',
 					'size' => $file['size'],
 				);
 			}

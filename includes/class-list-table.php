@@ -83,7 +83,7 @@ final class Ajsb_Contact_Form_Forms_List_Table extends WP_List_Table {
 		);
 
 		$actions['duplicate'] = '<a href="' . esc_url( wp_nonce_url( add_query_arg( array( 'page' => 'ajsb-contact-form', 'action' => 'duplicate', 'form' => absint( $item['id'] ) ), admin_url( 'admin.php' ) ), 'ajsb_cf_duplicate_' . absint( $item['id'] ) ) ) . '">' . esc_html__( 'Duplicate', 'ajs-contact-form' ) . '</a>';
-		$actions['delete']    = '<a href="' . esc_url( wp_nonce_url( add_query_arg( array( 'page' => 'ajsb-contact-form', 'action' => 'delete', 'form' => absint( $item['id'] ) ), admin_url( 'admin.php' ) ), 'ajsb_cf_delete_' . absint( $item['id'] ) ) ) . '" onclick="return confirm(\'' . esc_js( __( 'Delete this form? Entries will be kept.', 'ajs-contact-form' ) ) . '\');">' . esc_html__( 'Delete', 'ajs-contact-form' ) . '</a>';
+		$actions['delete']    = '<a href="' . esc_url( wp_nonce_url( add_query_arg( array( 'page' => 'ajsb-contact-form', 'action' => 'delete', 'form' => absint( $item['id'] ) ), admin_url( 'admin.php' ) ), 'ajsb_cf_delete_' . absint( $item['id'] ) ) ) . '" class="ajsb-cf-confirm-delete" data-confirm="' . esc_attr__( 'Delete this form? Entries will be kept.', 'ajs-contact-form' ) . '">' . esc_html__( 'Delete', 'ajs-contact-form' ) . '</a>';
 
 		return '<strong><a href="' . esc_url( $edit ) . '">' . esc_html( $item['title'] ) . '</a></strong>' . $this->row_actions( $actions );
 	}
@@ -213,7 +213,7 @@ final class Ajsb_Contact_Form_Entries_List_Table extends WP_List_Table {
 			$actions['unread'] = '<a href="' . esc_url( wp_nonce_url( add_query_arg( array( 'page' => 'ajsb-contact-form-entries', 'action' => 'mark_unread', 'entry' => absint( $item['id'] ) ), admin_url( 'admin.php' ) ), 'ajsb_cf_entry_' . absint( $item['id'] ) ) ) . '">' . esc_html__( 'Mark unread', 'ajs-contact-form' ) . '</a>';
 		}
 
-		$actions['delete'] = '<a href="' . esc_url( wp_nonce_url( add_query_arg( array( 'page' => 'ajsb-contact-form-entries', 'action' => 'delete', 'entry' => absint( $item['id'] ) ), admin_url( 'admin.php' ) ), 'ajsb_cf_entry_' . absint( $item['id'] ) ) ) . '" onclick="return confirm(\'' . esc_js( __( 'Delete this entry permanently?', 'ajs-contact-form' ) ) . '\');">' . esc_html__( 'Delete', 'ajs-contact-form' ) . '</a>';
+		$actions['delete'] = '<a href="' . esc_url( wp_nonce_url( add_query_arg( array( 'page' => 'ajsb-contact-form-entries', 'action' => 'delete', 'entry' => absint( $item['id'] ) ), admin_url( 'admin.php' ) ), 'ajsb_cf_entry_' . absint( $item['id'] ) ) ) . '" class="ajsb-cf-confirm-delete" data-confirm="' . esc_attr__( 'Delete this entry permanently?', 'ajs-contact-form' ) . '">' . esc_html__( 'Delete', 'ajs-contact-form' ) . '</a>';
 
 		return '<a href="' . esc_url( $view ) . '"><strong>#' . absint( $item['id'] ) . '</strong></a>' . $this->row_actions( $actions );
 	}
